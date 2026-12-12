@@ -19,10 +19,18 @@ small{color:#555}
 <button onclick="login()">Login</button>
 <button onclick="register()">Register as New Member</button>
 </div>
+<div class="card hidden" id="choirBox">
+<h3>Choir Balance</h3>
+<div class="row"><span>Total Monthly Contributions</span><b id="cMonthly">E0</b></div>
+<div class="row"><span>Total Donations</span><b id="cDonations">E0</b></div>
+<div class="row"><span>Total Collected</span><b id="cCollected">E0</b></div>
+<div class="row"><span>Loans Still Out</span><b id="cLoans">E0</b></div>
+<div class="row"><span>Money Available</span><b id="cAvailable">E0</b></div>
+</div>
 <div class="card hidden" id="homeBox">
 <h3 id="welcome"></h3>
-<div class="row"><span>Monthly Contributions</span><b id="mMonthly">E0</b></div>
-<div class="row"><span>Donations</span><b id="mDonations">E0</b></div>
+<div class="row"><span>My Monthly Contributions</span><b id="mMonthly">E0</b></div>
+<div class="row"><span>My Donations</span><b id="mDonations">E0</b></div>
 <div class="row"><span>Fines Owing</span><b id="mFines">E0</b></div>
 <div class="row"><span>Debt Owing</span><b id="mDebt">E0</b></div>
 <div class="row"><span>Loan Balance</span><b id="mLoan">E0</b></div>
@@ -51,6 +59,7 @@ small{color:#555}
 <input id="amount" type="number" placeholder="Amount E">
 <input id="note" placeholder="Note e.g. December monthly">
 <button onclick="record()">Save Record</button>
+<button onclick="recalc()">Recalculate Choir Totals</button>
 <h4>All Members</h4><div id="members"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -78,7 +87,16 @@ async function login(){
 auth.onAuthStateChanged(async u=>{
  document.getElementById("authBox").classList.toggle("hidden",!!u);
  document.getElementById("homeBox").classList.toggle("hidden",!u);
+ document.getElementById("choirBox").classList.toggle("hidden",!u);
  if(!u){document.getElementById("adminBox").classList.add("hidden");return}
+ db.collection("totals").doc("choir").onSnapshot(d=>{
+  const t=d.exists?d.data():{monthly:0,donations:0,loans:0};
+  document.getElementById("cMonthly").textContent=money(t.monthly);
+  document.getElementById("cDonations").textContent=money(t.donations);
+  document.getElementById("cCollected").textContent=money((t.monthly||0)+(t.donations||0));
+  document.getElementById("cLoans").textContent=money(t.loans);
+  document.getElementById("cAvailable").textContent=money((t.monthly||0)+(t.donations||0)-(t.loans||0));
+ });
  db.collection("members").doc(u.uid).onSnapshot(d=>{
   me={id:u.uid,...d.data()};
   document.getElementById("welcome").textContent="Sawubona, "+me.name;
@@ -119,6 +137,20 @@ async function record(){
  const change=["finePaid","debtPaid","loanPaid"].includes(t)?-amt:amt;
  await db.collection("members").doc(id).update({[field]:firebase.firestore.FieldValue.increment(change)});
  await db.collection("members").doc(id).collection("transactions").add({memberId:id,type:t,amount:amt,note:document.getElementById("note").value,date:Date.now(),by:me.name});
+ const inc=firebase.firestore.FieldValue.increment;
+ const totals={};
+ if(t==="monthly")totals.monthly=inc(amt);
+ if(t==="donation")totals.donations=inc(amt);
+ if(t==="loan")totals.loans=inc(amt);
+ if(t==="loanPaid")totals.loans=inc(-amt);
+ if(Object.keys(totals).length)await db.collection("totals").doc("choir").set(totals,{merge:true});
  alert("Saved");document.getElementById("amount").value="";document.getElementById("note").value="";
+}
+async function recalc(){
+ const s=await db.collection("members").get();
+ let monthly=0,donations=0,loans=0;
+ s.forEach(d=>{let m=d.data();monthly+=m.monthly||0;donations+=m.donations||0;loans+=m.loan||0});
+ await db.collection("totals").doc("choir").set({monthly,donations,loans});
+ alert("Choir totals updated");
 }
 </script></body></html>
