@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amadodana Ase Hlane</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 body{font-family:Arial,sans-serif;background:#0f3d2e;color:#fff;margin:0;padding:16px}
 .card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:12px auto;max-width:520px}
@@ -153,4 +156,8 @@ async function recalc(){
  await db.collection("totals").doc("choir").set({monthly,donations,loans});
  alert("Choir totals updated");
 }
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body></html>
