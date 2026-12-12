@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amadodana Ase Hlane</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f3d2e;color:#fff;margin:0;padding:16px}
+.card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:12px auto;max-width:520px}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+button{background:#c9a227;border:0;font-weight:bold;cursor:pointer}
+.hidden{display:none}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+small{color:#555}
+</style></head><body>
+<h2 style="text-align:center">Amadodana Ase Hlane</h2>
+<div class="card" id="authBox">
+<h3>Member Login</h3>
+<input id="name" placeholder="Full name (new members only)">
+<input id="phone" placeholder="Phone e.g. 78011871" inputmode="tel">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="register()">Register as New Member</button>
+<p><small>Admin: register first with 78011871 to activate admin access.</small></p>
+</div>
+<div class="card hidden" id="homeBox">
+<h3 id="welcome"></h3>
+<div class="row"><span>Monthly Contributions</span><b id="mMonthly">E0</b></div>
+<div class="row"><span>Donations</span><b id="mDonations">E0</b></div>
+<div class="row"><span>Fines Owing</span><b id="mFines">E0</b></div>
+<div class="row"><span>Debt Owing</span><b id="mDebt">E0</b></div>
+<div class="row"><span>Loan Balance</span><b id="mLoan">E0</b></div>
+<h4>My History</h4><div id="history"></div>
+<button onclick="auth.signOut()">Logout</button>
+</div>
+<div class="card hidden" id="adminBox">
+<h3>Admin Panel</h3>
+<h4>Add Member</h4>
+<input id="newName" placeholder="Member full name">
+<input id="newPhone" placeholder="Member phone">
+<input id="newPass" placeholder="Temporary password">
+<button onclick="addMember()">Add Member</button>
+<h4>Record Money</h4>
+<select id="memberSelect"></select>
+<select id="type">
+<option value="monthly">Monthly Contribution Paid</option>
+<option value="donation">Donation Paid</option>
+<option value="fine">Fine Added (owing)</option>
+<option value="finePaid">Fine Paid</option>
+<option value="debt">Debt Added (owing)</option>
+<option value="debtPaid">Debt Paid</option>
+<option value="loan">Loan Given</option>
+<option value="loanPaid">Loan Repayment</option>
+</select>
+<input id="amount" type="number" placeholder="Amount E">
+<input id="note" placeholder="Note e.g. December monthly">
+<button onclick="record()">Save Record</button>
+<h4>All Members</h4><div id="members"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyApMo06lz2MHaY0AlLU33ufDyfGm_XYuqk",authDomain:"amadodana-ase-hlane.firebaseapp.com",projectId:"amadodana-ase-hlane",storageBucket:"amadodana-ase-hlane.firebasestorage.app",messagingSenderId:"6781420664",appId:"1:6781420664:web:79f566ed81e3ea17f0d98d"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const email=p=>p.trim()+"@amadodana.app";
+const money=n=>"E"+Number(n||0).toLocaleString();
+let me=null;
+async function register(){
+ try{
+  const p=phone.value.trim(),cred=await auth.createUserWithEmailAndPassword(email(p),pass.value);
+  await db.collection("members").doc(cred.user.uid).set({name:name.value||"Member",phone:p,role:p==="78011871"?"admin":"member",monthly:0,donations:0,fines:0,debt:0,loan:0,createdAt:Date.now()});
+  alert("Registered. Now login.");
+ }catch(e){alert(e.message)}
+}
+async function login(){
+ try{await auth.signInWithEmailAndPassword(email(phone.value),pass.value)}
+ catch(e){alert(e.message)}
+}
+auth.onAuthStateChanged(async u=>{
+ authBox.classList.toggle("hidden",!!u);
+ homeBox.classList.toggle("hidden",!u);
+ if(!u){adminBox.classList.add("hidden");return}
+ db.collection("members").doc(u.uid).onSnapshot(d=>{
+  me={id:u.uid,...d.data()};
+  welcome.textContent="Sawubona, "+me.name;
+  mMonthly.textContent=money(me.monthly);mDonations.textContent=money(me.donations);
+  mFines.textContent=money(me.fines);mDebt.textContent=money(me.debt);mLoan.textContent=money(me.loan);
+  adminBox.classList.toggle("hidden",me.role!=="admin");
+  if(me.role==="admin")loadMembers();
+ });
+ db.collection("transactions").where("memberId","==",u.uid).onSnapshot(s=>{
+  history.innerHTML=s.docs.map(d=>{let t=d.data();return `<div class="row"><span>${t.type} - ${t.note||""}</span><b>${money(t.amount)}</b></div>`}).join("")||"<small>No records yet</small>";
+ });
+});
+function loadMembers(){
+ db.collection("members").onSnapshot(s=>{
+  memberSelect.innerHTML="";members.innerHTML="";
+  s.forEach(d=>{let m=d.data();
+   memberSelect.innerHTML+=`<option value="${d.id}">${m.name} (${m.phone})</option>`;
+   members.innerHTML+=`<div class="row"><span>${m.name}<br><small>${m.phone}</small></span><b>Debt ${money(m.debt)} | Loan ${money(m.loan)}</b></div>`;
+  });
+ });
+}
+async function addMember(){
+ try{
+  const app2=firebase.initializeApp(firebaseConfig,"second"+Date.now());
+  const cred=await app2.auth().createUserWithEmailAndPassword(email(newPhone.value),newPass.value);
+  await db.collection("members").doc(cred.user.uid).set({name:newName.value,phone:newPhone.value.trim(),role:"member",monthly:0,donations:0,fines:0,debt:0,loan:0,createdAt:Date.now()});
+  await app2.auth().signOut();await app2.delete();alert("Member added");
+ }catch(e){alert(e.message)}
+}
+async function record(){
+ const id=memberSelect.value,amt=Number(amount.value),t=type.value;
+ const field={monthly:"monthly",donation:"donations",fine:"fines",finePaid:"fines",debt:"debt",debtPaid:"debt",loan:"loan",loanPaid:"loan"}[t];
+ const change=["finePaid","debtPaid","loanPaid"].includes(t)?-amt:amt;
+ await db.collection("members").doc(id).update({[field]:firebase.firestore.FieldValue.increment(change)});
+ await db.collection("transactions").add({memberId:id,type:t,amount:amt,note:note.value,date:Date.now(),by:me.name});
+ alert("Saved");amount.value="";note.value="";
+}
+</script></body></html>
