@@ -18,7 +18,6 @@ small{color:#555}
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 <button onclick="register()">Register as New Member</button>
-<p><small>Admin: register first with 78011871 to activate admin access.</small></p>
 </div>
 <div class="card hidden" id="homeBox">
 <h3 id="welcome"></h3>
@@ -87,7 +86,7 @@ auth.onAuthStateChanged(async u=>{
   adminBox.classList.toggle("hidden",me.role!=="admin");
   if(me.role==="admin")loadMembers();
  });
- db.collection("transactions").where("memberId","==",u.uid).onSnapshot(s=>{
+ db.collection("members").doc(u.uid).collection("transactions").onSnapshot(s=>{
   history.innerHTML=s.docs.map(d=>{let t=d.data();return `<div class="row"><span>${t.type} - ${t.note||""}</span><b>${money(t.amount)}</b></div>`}).join("")||"<small>No records yet</small>";
  });
 });
@@ -113,7 +112,7 @@ async function record(){
  const field={monthly:"monthly",donation:"donations",fine:"fines",finePaid:"fines",debt:"debt",debtPaid:"debt",loan:"loan",loanPaid:"loan"}[t];
  const change=["finePaid","debtPaid","loanPaid"].includes(t)?-amt:amt;
  await db.collection("members").doc(id).update({[field]:firebase.firestore.FieldValue.increment(change)});
- await db.collection("transactions").add({memberId:id,type:t,amount:amt,note:note.value,date:Date.now(),by:me.name});
+ await db.collection("members").doc(id).collection("transactions").add({memberId:id,type:t,amount:amt,note:note.value,date:Date.now(),by:me.name});
  alert("Saved");amount.value="";note.value="";
 }
 </script></body></html>
