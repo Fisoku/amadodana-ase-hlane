@@ -331,6 +331,8 @@ async function uploadPhoto(input){
         canvas.getContext("2d").drawImage(img, 0, 0, w, h);
         const smallPhoto = canvas.toDataURL("image/jpeg", 0.7);
         await db.collection("members").doc(auth.currentUser.uid).update({ photoURL: smallPhoto });
+       document.getElementById("myPhoto").src=smallPhoto;
+document.getElementById("topPhoto").src=smallPhoto;
         alert("Profile picture updated");
       };
       img.src = e.target.result;
