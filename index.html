@@ -29,7 +29,6 @@ button.small{padding:7px 10px;font-size:12px}
 .memberRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px}
 .memberRow b{font-size:14px}
 .memberRow small{color:#666}
-/* LOGIN PREMIUM */
 .login-premium{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff}
 .login-premium h2{color:#fff;font-size:20px;letter-spacing:1px;margin:10px 0 2px}
 .login-premium h3{color:#c9a227;border:none;text-align:center}
@@ -42,7 +41,6 @@ button.small{padding:7px 10px;font-size:12px}
 </head>
 <body>
 
-<!-- TOPBAR - HIDDEN UNTIL LOGIN -->
 <div class="topbar" id="topbar" style="display:none">
 <img id="topPhoto" src="logo.png">
 <div class="title"><b id="topName">AMADODANA ASE HLANE</b><br><small>Ephesians 5:19 <span class="adminBadge" id="adminBadge" style="display:none">ADMIN</span></small></div>
@@ -51,36 +49,31 @@ button.small{padding:7px 10px;font-size:12px}
 <button id="adminIcon" onclick="toggleAdmin()" style="background:#c9a227;border:none;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;display:none">⚙️</button>
 </div>
 
-<!-- LOGIN -->
 <div class="card login-premium" id="authBox">
 <img src="logo.png" class="login-logo">
 <h2>AMADODANA ASE HLANE</h2>
 <p class="login-sub">Ephesians 5:19 • Stokvel & Choir</p>
 <h3>Welcome Back</h3>
-<input id="loginEmail" placeholder="Email">
+<input id="loginEmail" placeholder="Phone Number - e.g. 78011871" inputmode="numeric">
 <input id="loginPass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<p style="font-size:12px;color:#d8c98a">New member? Ask admin to create your account.</p>
+<p style="font-size:12px;color:#d8c98a">Login with your phone number. No email needed.</p>
 </div>
 
-<!-- HOME -->
 <div id="homeBox" class="hidden">
 <div class="card"><h3>My Balance</h3><h1 id="myBalance" style="color:#0f3d2e;margin:0">E0</h1><p id="myName"></p></div>
 <div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentUid, currentName)">📥 Download My History</button></div>
 </div>
 
-<!-- CHOIR -->
 <div id="choirBox" class="hidden">
 <div class="card"><h3>🎵 Choir</h3><p>Practice • Songs • Events coming soon</p></div>
 </div>
 
-<!-- ADMIN - ONLY VIA ⚙️ ICON -->
 <div class="card hidden" id="adminBox">
 <h3>Admin Panel</h3>
-
 <h4>➕ Add Member</h4>
 <input id="newName" placeholder="Full Name">
-<input id="newEmail" placeholder="Email">
+<input id="newEmail" placeholder="Phone Number - e.g. 78011871" inputmode="numeric">
 <input id="newPass" placeholder="Password">
 <button class="green" onclick="addMember()">Create Member</button>
 
@@ -94,20 +87,17 @@ button.small{padding:7px 10px;font-size:12px}
 <h4>📥 Member History Downloads</h4>
 <button class="green" onclick="downloadAllHistory()">Download ALL Members History (CSV)</button>
 <div id="memberHistoryList"></div>
-<p style="font-size:12px;color:#666">Tap a member to download only their history.</p>
 
 <h4>👥 All Members</h4>
 <div id="membersList"></div>
-
 <button class="red" onclick="logout()">Logout</button>
 </div>
 
 <div style="text-align:center"><button class="red small" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div>
 
 <script>
-// ===== PUT YOUR FIREBASE CONFIG HERE =====
 const firebaseConfig = {
-  apiKey: "AIzaSyApMo06lz2MHaY0AlLU33ufDyfGm_XYuqk",
+  apiKey: "AIzaSyApMoO6lz2MHaYOAILU33ufDyfGm-XYuqk",
   authDomain: "amadodana-ase-hlane.firebaseapp.com",
   projectId: "amadodana-ase-hlane",
   storageBucket: "amadodana-ase-hlane.firebasestorage.app",
@@ -117,18 +107,22 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-
 let currentUid = "";
 let currentName = "";
 let isAdmin = false;
 
+function phoneToEmail(input){
+  input = input.trim();
+  if(input.includes("@")) return input;
+  return input + "@amadodana.com";
+}
 function toggleAdmin(){
   document.getElementById("adminBox").classList.toggle("hidden");
   document.getElementById("adminBox").scrollIntoView({behavior:"smooth"});
 }
-
 async function login(){
-  let e = document.getElementById("loginEmail").value;
+  let input = document.getElementById("loginEmail").value;
+  let e = phoneToEmail(input);
   let p = document.getElementById("loginPass").value;
   try{ await auth.signInWithEmailAndPassword(e,p); }
   catch(err){ alert(err.message); }
@@ -170,13 +164,12 @@ async function loadMyData(){
   document.getElementById("topAvailable").innerText = "E" + bal;
   document.getElementById("myHistory").innerHTML = html || "No history yet";
 }
-
 async function loadAdmin(){
   let users = await db.collection("users").get();
   let listHtml = ""; let selHtml = ""; let histHtml = "";
   users.forEach(d=>{
     let m = d.data();
-    listHtml += `<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.email||""}</small></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download</button></div>`;
+    listHtml += `<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""}</small></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download</button></div>`;
     selHtml += `<option value="${d.id}">${m.name||m.email}</option>`;
     histHtml += `<div class="memberRow"><span><b>${m.name||""}</b></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download History</button></div>`;
   });
@@ -184,21 +177,19 @@ async function loadAdmin(){
   document.getElementById("txMember").innerHTML = selHtml;
   document.getElementById("memberHistoryList").innerHTML = histHtml;
 }
-
 async function addMember(){
   let name = document.getElementById("newName").value;
-  let email = document.getElementById("newEmail").value;
+  let phoneInput = document.getElementById("newEmail").value;
+  let email = phoneToEmail(phoneInput);
   let pass = document.getElementById("newPass").value;
-  if(!name||!email||!pass) return alert("Fill all fields");
-  // Create via secondary app to not logout admin
+  if(!name||!phoneInput||!pass) return alert("Fill all fields");
   let second = firebase.initializeApp(firebaseConfig, "second");
   let res = await second.auth().createUserWithEmailAndPassword(email, pass);
-  await db.collection("users").doc(res.user.uid).set({name, email, role:"member", createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection("users").doc(res.user.uid).set({name, email, phone: phoneInput, role:"member", createdAt: firebase.firestore.FieldValue.serverTimestamp()});
   await second.auth().signOut(); await second.delete();
-  alert("Member created!");
+  alert("Member created! They login with phone: " + phoneInput);
   loadAdmin();
 }
-
 async function addTransaction(){
   let uid = document.getElementById("txMember").value;
   let type = document.getElementById("txType").value;
@@ -211,8 +202,6 @@ async function addTransaction(){
   document.getElementById("txNote").value="";
   loadMyData(); loadAdmin();
 }
-
-// ===== DOWNLOAD HISTORY =====
 async function downloadHistory(uid, name){
   let snap = await db.collection("transactions").where("uid","==",uid).orderBy("createdAt","desc").get();
   let csv = "Date,Type,Amount,Note\n";
