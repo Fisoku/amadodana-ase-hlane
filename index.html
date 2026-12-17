@@ -11,53 +11,47 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f2;padding:70px 12px 20px}
 .hidden{display:none !important}
-.topbar{position:fixed;top:0;left:0;right:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.topbar{position:fixed;top:0;left:0;right:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:100}
 .topbar img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
-.title{flex:1;line-height:1.2}
-.title b{font-size:14px}
-.title small{color:#d8c98a;font-size:11px}
-.adminBadge{background:#c9a227;color:#000;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:5px}
-.balanceBox{text-align:right;font-size:12px}
-.balanceBox b{color:#c9a227;font-size:16px}
+.title{flex:1;line-height:1.2}.title b{font-size:14px}.title small{color:#d8c98a;font-size:11px}
+.badge{background:#c9a227;color:#000;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:bold}
+.balanceBox{text-align:right;font-size:12px}.balanceBox b{color:#fff;font-size:16px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 h3{margin:0 0 12px;color:#0f3d2e;border-bottom:2px solid #c9a227;padding-bottom:6px}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:15px}
-button{padding:11px 14px;border:none;border-radius:10px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;font-size:14px;margin-bottom:8px}
-button.green{background:#0f3d2e;color:#fff}
-button.red{background:#c0392b;color:#fff}
-button.small{padding:7px 10px;font-size:12px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:15px}
+button{padding:12px 14px;border:none;border-radius:12px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;font-size:15px;margin-bottom:8px}
+button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#fff}button.small{padding:7px 10px;font-size:12px}
 .memberRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px}
-.memberRow b{font-size:14px}
-.memberRow small{color:#666}
-.login-premium{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff}
-.login-premium h2{color:#fff;font-size:20px;letter-spacing:1px;margin:10px 0 2px}
-.login-premium h3{color:#c9a227;border:none;text-align:center}
-.login-sub{color:#d8c98a;font-size:12px;margin:0 0 15px}
-.login-logo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #c9a227;box-shadow:0 0 20px rgba(201,162,39,.6)}
-.login-premium input{background:#fff}
-.login-premium button{width:100%;margin-top:5px}
+.login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:22px 18px}
+.login-card h2{color:#fff;font-size:22px;margin:10px 0 2px}
+.login-sub{color:#d8c98a;font-size:13px;margin:0 0 18px}
+.login-card h3{color:#c9a227;border:none;text-align:center;font-size:20px;margin:15px 0}
+.login-logo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #c9a227}
+.login-card input{background:#fff;border-radius:12px}
+.login-card button{width:100%}
+.footer{color:#d8c98a;font-size:12px;margin-top:18px;line-height:1.5;text-align:center}
+.footer b{color:#d8c98a}
 .txRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
 </style>
 </head>
 <body>
-
 <div class="topbar" id="topbar" style="display:none">
-<img id="topPhoto" src="logo.png">
-<div class="title"><b id="topName">AMADODANA ASE HLANE</b><br><small>Ephesians 5:19 <span class="adminBadge" id="adminBadge" style="display:none">ADMIN</span></small></div>
-<img src="logo.png" style="width:38px;height:38px">
-<div class="balanceBox"><small>Available</small><br><b id="topAvailable">E0</b></div>
-<button id="adminIcon" onclick="toggleAdmin()" style="background:#c9a227;border:none;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;display:none">⚙️</button>
+<img src="logo.png"><div class="title"><b id="topName">AMADODANA ASE HLANE</b><br><small>Stokvel & Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
+<img src="logo.png" style="width:38px;height:38px"><div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
+<button id="adminIcon" onclick="toggleAdmin()" style="background:#c9a227;border:none;width:38px;height:38px;border-radius:50%;font-size:18px;display:none">⚙️</button>
 </div>
 
-<div class="card login-premium" id="authBox">
+<div class="card login-card" id="authBox">
 <img src="logo.png" class="login-logo">
 <h2>AMADODANA ASE HLANE</h2>
 <p class="login-sub">Ephesians 5:19 • Stokvel & Choir</p>
 <h3>Welcome Back</h3>
-<input id="loginEmail" placeholder="Phone Number - e.g. 78011871" inputmode="numeric">
+<input id="fullName" placeholder="Full name (new members only)">
+<input id="loginPhone" placeholder="Phone e.g. 78011871" inputmode="numeric">
 <input id="loginPass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<p style="font-size:12px;color:#d8c98a">Login with your phone number. No email needed.</p>
+<button onclick="register()">Register as New Member</button>
+<div class="footer">Amadodana Ase Hlane<br><b>Developed by Fisokuhle Bhembe</b><br>© 2026 Fisokuhle Bhembe. All rights reserved.</div>
 </div>
 
 <div id="homeBox" class="hidden">
@@ -65,39 +59,23 @@ button.small{padding:7px 10px;font-size:12px}
 <div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentUid, currentName)">📥 Download My History</button></div>
 </div>
 
-<div id="choirBox" class="hidden">
-<div class="card"><h3>🎵 Choir</h3><p>Practice • Songs • Events coming soon</p></div>
-</div>
-
 <div class="card hidden" id="adminBox">
 <h3>Admin Panel</h3>
-<h4>➕ Add Member</h4>
-<input id="newName" placeholder="Full Name">
-<input id="newEmail" placeholder="Phone Number - e.g. 78011871" inputmode="numeric">
-<input id="newPass" placeholder="Password">
-<button class="green" onclick="addMember()">Create Member</button>
-
 <h4>💰 Add Transaction</h4>
 <select id="txMember"></select>
 <select id="txType"><option value="Contribution">Contribution</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option></select>
 <input id="txAmount" type="number" placeholder="Amount">
 <input id="txNote" placeholder="Note">
 <button onclick="addTransaction()">Add Transaction</button>
-
-<h4>📥 Member History Downloads</h4>
-<button class="green" onclick="downloadAllHistory()">Download ALL Members History (CSV)</button>
-<div id="memberHistoryList"></div>
-
 <h4>👥 All Members</h4>
 <div id="membersList"></div>
 <button class="red" onclick="logout()">Logout</button>
 </div>
-
 <div style="text-align:center"><button class="red small" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div>
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyApMoO6lz2MHaYOAILU33ufDyfGm-XYuqk",
+  apiKey: "PASTE_YOUR_APIKEY_HERE",
   authDomain: "amadodana-ase-hlane.firebaseapp.com",
   projectId: "amadodana-ase-hlane",
   storageBucket: "amadodana-ase-hlane.firebasestorage.app",
@@ -107,32 +85,32 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-let currentUid = "";
-let currentName = "";
-let isAdmin = false;
-
-function phoneToEmail(input){
-  input = input.trim();
-  if(input.includes("@")) return input;
-  return input + "@amadodana.com";
-}
-function toggleAdmin(){
-  document.getElementById("adminBox").classList.toggle("hidden");
-  document.getElementById("adminBox").scrollIntoView({behavior:"smooth"});
-}
+let currentUid="", currentName="", isAdmin=false;
+function phoneToEmail(p){ p=p.trim(); return p.includes("@") ? p : p+"@amadodana.com"; }
+function toggleAdmin(){ document.getElementById("adminBox").classList.toggle("hidden"); }
 async function login(){
-  let input = document.getElementById("loginEmail").value;
-  let e = phoneToEmail(input);
-  let p = document.getElementById("loginPass").value;
-  try{ await auth.signInWithEmailAndPassword(e,p); }
-  catch(err){ alert(err.message); }
+  let email = phoneToEmail(document.getElementById("loginPhone").value);
+  let pass = document.getElementById("loginPass").value;
+  if(!email || !pass) return alert("Enter phone and password");
+  try{ await auth.signInWithEmailAndPassword(email, pass); }
+  catch(e){ alert(e.message); }
+}
+async function register(){
+  let name = document.getElementById("fullName").value.trim();
+  let phone = document.getElementById("loginPhone").value.trim();
+  let pass = document.getElementById("loginPass").value;
+  if(!name || !phone || !pass) return alert("Fill full name, phone and password to register");
+  let email = phoneToEmail(phone);
+  try{
+    let res = await auth.createUserWithEmailAndPassword(email, pass);
+    await db.collection("users").doc(res.user.uid).set({name, email, phone, role:"member", createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    alert("Welcome " + name + "! You are registered. You are now logged in.");
+  }catch(e){ alert(e.message); }
 }
 async function logout(){ await auth.signOut(); location.reload(); }
-
 auth.onAuthStateChanged(async u=>{
   document.getElementById("authBox").classList.toggle("hidden", !!u);
   document.getElementById("homeBox").classList.toggle("hidden", !u);
-  document.getElementById("choirBox").classList.toggle("hidden", !u);
   document.getElementById("topbar").style.display = u ? "flex" : "none";
   document.getElementById("logoutBtn").style.display = u ? "inline-block" : "none";
   if(!u){ document.getElementById("adminBox").classList.add("hidden"); document.getElementById("adminIcon").style.display="none"; return; }
@@ -143,95 +121,35 @@ auth.onAuthStateChanged(async u=>{
   isAdmin = data.role === "admin";
   document.getElementById("topName").innerText = currentName;
   document.getElementById("myName").innerText = currentName;
-  document.getElementById("adminBadge").style.display = isAdmin ? "inline-block" : "none";
+  document.getElementById("roleBadge").innerText = isAdmin ? "ADMIN" : "MEMBER";
   document.getElementById("adminIcon").style.display = isAdmin ? "block" : "none";
   if(!isAdmin) document.getElementById("adminBox").classList.add("hidden");
-  loadMyData();
-  if(isAdmin) loadAdmin();
+  loadMyData(); if(isAdmin) loadAdmin();
 });
-
 async function loadMyData(){
   let snap = await db.collection("transactions").where("uid","==",currentUid).orderBy("createdAt","desc").get();
-  let bal = 0; let html = "";
-  snap.forEach(d=>{
-    let t = d.data();
-    if(t.type==="Contribution"||t.type==="Fine") bal += Number(t.amount||0);
-    if(t.type==="Loan"||t.type==="Payout") bal -= Number(t.amount||0);
-    let date = t.createdAt ? new Date(t.createdAt.toDate()).toLocaleDateString() : "";
-    html += `<div class="txRow"><span>${date} - ${t.type}<br><small>${t.note||""}</small></span><b>E${t.amount}</b></div>`;
-  });
-  document.getElementById("myBalance").innerText = "E" + bal;
-  document.getElementById("topAvailable").innerText = "E" + bal;
-  document.getElementById("myHistory").innerHTML = html || "No history yet";
+  let bal=0, html="";
+  snap.forEach(d=>{ let t=d.data(); if(t.type==="Contribution"||t.type==="Fine") bal+=Number(t.amount||0); if(t.type==="Loan"||t.type==="Payout") bal-=Number(t.amount||0); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; html+=`<div class="txRow"><span>${date} - ${t.type}<br><small>${t.note||""}</small></span><b>E${t.amount}</b></div>`; });
+  document.getElementById("myBalance").innerText="E"+bal;
+  document.getElementById("topAvailable").innerText="E"+bal;
+  document.getElementById("myHistory").innerHTML=html||"No history yet";
 }
 async function loadAdmin(){
-  let users = await db.collection("users").get();
-  let listHtml = ""; let selHtml = ""; let histHtml = "";
-  users.forEach(d=>{
-    let m = d.data();
-    listHtml += `<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""}</small></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download</button></div>`;
-    selHtml += `<option value="${d.id}">${m.name||m.email}</option>`;
-    histHtml += `<div class="memberRow"><span><b>${m.name||""}</b></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download History</button></div>`;
-  });
-  document.getElementById("membersList").innerHTML = listHtml;
-  document.getElementById("txMember").innerHTML = selHtml;
-  document.getElementById("memberHistoryList").innerHTML = histHtml;
-}
-async function addMember(){
-  let name = document.getElementById("newName").value;
-  let phoneInput = document.getElementById("newEmail").value;
-  let email = phoneToEmail(phoneInput);
-  let pass = document.getElementById("newPass").value;
-  if(!name||!phoneInput||!pass) return alert("Fill all fields");
-  let second = firebase.initializeApp(firebaseConfig, "second");
-  let res = await second.auth().createUserWithEmailAndPassword(email, pass);
-  await db.collection("users").doc(res.user.uid).set({name, email, phone: phoneInput, role:"member", createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-  await second.auth().signOut(); await second.delete();
-  alert("Member created! They login with phone: " + phoneInput);
-  loadAdmin();
+  let users = await db.collection("users").get(); let list="", sel="";
+  users.forEach(d=>{ let m=d.data(); list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""}</small></span><button class="small" onclick="downloadHistory('${d.id}','${m.name||"member"}')">📥 Download</button></div>`; sel+=`<option value="${d.id}">${m.name||m.email}</option>`; });
+  document.getElementById("membersList").innerHTML=list;
+  document.getElementById("txMember").innerHTML=sel;
 }
 async function addTransaction(){
-  let uid = document.getElementById("txMember").value;
-  let type = document.getElementById("txType").value;
-  let amount = Number(document.getElementById("txAmount").value);
-  let note = document.getElementById("txNote").value;
+  let uid=document.getElementById("txMember").value; let type=document.getElementById("txType").value; let amount=Number(document.getElementById("txAmount").value); let note=document.getElementById("txNote").value;
   if(!amount) return alert("Enter amount");
-  await db.collection("transactions").add({uid, type, amount, note, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-  alert("Added!");
-  document.getElementById("txAmount").value="";
-  document.getElementById("txNote").value="";
-  loadMyData(); loadAdmin();
+  await db.collection("transactions").add({uid,type,amount,note,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  alert("Added!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadMyData(); loadAdmin();
 }
-async function downloadHistory(uid, name){
-  let snap = await db.collection("transactions").where("uid","==",uid).orderBy("createdAt","desc").get();
-  let csv = "Date,Type,Amount,Note\n";
-  snap.forEach(d=>{
-    let t = d.data();
-    let date = t.createdAt ? new Date(t.createdAt.toDate()).toLocaleDateString() : "";
-    csv += `${date},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`;
-  });
-  downloadCSV(csv, name + "_history.csv");
-}
-async function downloadAllHistory(){
-  let users = await db.collection("users").get();
-  let csv = "Member,Date,Type,Amount,Note\n";
-  for(let u of users.docs){
-    let ud = u.data();
-    let snap = await db.collection("transactions").where("uid","==",u.id).orderBy("createdAt","desc").get();
-    snap.forEach(d=>{
-      let t = d.data();
-      let date = t.createdAt ? new Date(t.createdAt.toDate()).toLocaleDateString() : "";
-      csv += `${ud.name||""},${date},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`;
-    });
-  }
-  downloadCSV(csv, "ALL_members_history.csv");
-}
-function downloadCSV(csv, filename){
-  let blob = new Blob([csv], {type:"text/csv"});
-  let a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+async function downloadHistory(uid,name){
+  let snap=await db.collection("transactions").where("uid","==",uid).orderBy("createdAt","desc").get(); let csv="Date,Type,Amount,Note\n";
+  snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; csv+=`${date},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
+  let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name+"_history.csv"; a.click();
 }
 </script>
 </body>
