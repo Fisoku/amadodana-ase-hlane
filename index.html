@@ -12,7 +12,7 @@
 body{margin:0;background:#f2f2f2;padding:12px}
 body.logged-in{padding-top:76px}
 .hidden{display:none !important}
-/* === FIXED BAR - STAYS AT TOP === */
+/* FIXED BAR */
 .topbar{position:fixed;top:0;left:0;right:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:999;border-bottom:3px solid #c9a227;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .topbar img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
 .title{flex:1;line-height:1.2}.title b{font-size:14px}.title small{color:#d8c98a;font-size:11px}
@@ -20,20 +20,27 @@ body.logged-in{padding-top:76px}
 .balanceBox{text-align:right;font-size:12px}.balanceBox b{font-size:16px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
 h3{margin:0 0 12px;color:#0f3d2e;border-bottom:2px solid #c9a227;padding-bottom:6px}
+h4{margin:16px 0 10px;color:#0f3d2e}
 input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:16px}
 button{padding:12px;border:none;border-radius:12px;background:#c9a227;font-weight:bold;cursor:pointer;font-size:15px;margin-bottom:8px;width:100%}
 button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#fff}button.small{padding:7px 10px;font-size:12px;width:auto}
+button.whatsapp{background:#25D366;color:#fff}
 .memberRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px}
 .txRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
-/* === LOGIN - KEEP EXACTLY LIKE YOUR PHOTO === */
-.login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:24px 18px;border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
-.login-logo{width:115px;height:115px;border-radius:50%;object-fit:cover;border:3px solid #c9a227;box-shadow:0 0 0 4px rgba(201,162,39,.2)}
-.login-card h2{color:#fff;font-size:24px;margin:14px 0 2px;line-height:1.1;font-weight:800}
+.balRow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:15px}
+.balRow b{color:#0f3d2e}
+.balRow.red b{color:#c0392b}
+.debtRow{padding:10px 0;border-bottom:1px solid #eee}
+.debtRow b{font-size:16px}.debtRow .amt{float:right;color:#c0392b;font-weight:bold;font-size:16px}
+/* LOGIN - LIKE YOUR PHOTO */
+.login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:24px 18px;border-radius:20px}
+.login-logo{width:115px;height:115px;border-radius:50%;object-fit:cover;border:3px solid #c9a227}
+.login-card h2{color:#fff;font-size:24px;margin:14px 0 2px;font-weight:800}
 .login-sub{color:#d8c98a;font-size:14px;margin:0 0 18px}
 .login-card h3{color:#c9a227;border:none;text-align:center;font-size:24px;margin:14px 0 18px;font-weight:800}
-.login-card input{background:#fff;border:none;border-radius:16px;padding:16px 18px;font-size:17px;margin-bottom:14px;outline:none}
+.login-card input{background:#fff;border:none;border-radius:16px;padding:16px 18px;font-size:17px;margin-bottom:14px}
 .login-card button{background:#c9a227;color:#000;border-radius:16px;padding:16px;font-size:18px;font-weight:800;margin-bottom:12px}
-.footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6;text-align:center}
+.footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6}
 .footer b{color:#fff}
 </style>
 </head>
@@ -57,26 +64,47 @@ button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#
 </div>
 
 <div id="homeBox" class="hidden">
-<div class="card"><h3>My Balance</h3><h1 id="myBalance" style="margin:0;color:#0f3d2e">E0</h1><p id="myName"></p><p id="myBreakdown" style="font-size:13px;color:#555"></p></div>
-<div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentUid, currentName)">📥 Download My History</button></div>
+<div class="card"><h3>My Balance</h3><h1 id="myBalance" style="margin:0;color:#0f3d2e">E0</h1><p id="myName"></p><div id="myBreakdown"></div></div>
+<div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentMemberId, currentName)">📥 Download My History</button></div>
+<div class="card"><h3>Change My Password</h3>
+<input id="curPass" type="password" placeholder="Current password">
+<input id="newPass" type="password" placeholder="New password (at least 6 characters)">
+<input id="confirmPass" type="password" placeholder="Confirm new password">
+<button onclick="changeMyPassword()">Change Password</button>
+<button class="red" onclick="logout()">Logout</button>
+</div>
 </div>
 
 <div class="card hidden" id="adminBox">
 <h3>Admin Panel</h3>
-<h4>💰 Add Transaction</h4>
+<h4>👥 Change Member Role</h4>
+<select id="roleMember"></select>
+<select id="roleSelect"><option value="member">Member</option><option value="admin">Treasurer (Admin)</option><option value="chairman">Chairman (Admin)</option><option value="secretary">Secretary (Admin)</option></select>
+<button onclick="updateRole()">Update Role</button>
+<h4>Add Member</h4>
+<input id="addName" placeholder="Full name e.g. Sakhizwe">
+<input id="addPhone" placeholder="Phone e.g. 78211041" inputmode="numeric">
+<input id="addPass" placeholder="Password e.g. 123456">
+<select id="addRole"><option value="member">Member</option><option value="admin">Treasurer (Admin)</option><option value="chairman">Chairman (Admin)</option><option value="secretary">Secretary (Admin)</option></select>
+<button onclick="addMember()">Add Member</button>
+<h4>💰 Record Money</h4>
 <select id="txMember"></select>
-<select id="txType"><option value="Contribution">Contribution</option><option value="Donation">Donation</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option></select>
-<input id="txAmount" type="number" placeholder="Amount">
-<input id="txNote" placeholder="Note">
-<button onclick="addTransaction()">Add Transaction</button>
+<select id="txType"><option value="Contribution">Monthly Contribution Paid</option><option value="Donation">Donation</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option></select>
+<input id="txAmount" type="number" placeholder="Amount E">
+<input id="txNote" placeholder="Note e.g. December monthly">
+<button onclick="addTransaction()">Save Record</button>
+<button onclick="recalculateTotals()">Recalculate Choir Totals</button>
+<p id="choirTotals" style="font-weight:bold"></p>
 <h4>👥 All Members</h4>
 <div id="membersList"></div>
+<h4>Debt Report</h4>
+<div id="debtReport"></div>
+<button class="green" onclick="copyDebtReport()">Copy Debt Report for WhatsApp</button>
 </div>
-<div style="text-align:center"><button class="red small" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div>
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyApMo06lz2MHaY0AlLU33ufDyfGm_XYuqk",
+  apiKey: "PASTE_YOUR_WORKING_AIza_KEY_HERE",
   authDomain: "amadodana-ase-hlane.firebaseapp.com",
   projectId: "amadodana-ase-hlane",
   storageBucket: "amadodana-ase-hlane.firebasestorage.app",
@@ -84,16 +112,17 @@ const firebaseConfig = {
   appId: "1:6781420664:web:79f566ed81e3ea17f0d98d"
 };
 firebase.initializeApp(firebaseConfig);
+const secondary = firebase.initializeApp(firebaseConfig, "secondary");
 const auth = firebase.auth();
 const db = firebase.firestore();
-let currentUid="", currentName="", isAdmin=false;
+let currentUid="", currentMemberId="", currentName="", isAdmin=false, debtText="";
 function phoneToEmail(p){ p=p.trim(); return p.includes("@") ? p : p+"@amadodana.com"; }
 async function login(){
   let phone=document.getElementById("loginPhone").value.trim();
   let pass=document.getElementById("loginPass").value;
   if(!phone||!pass) return alert("Enter phone and password");
   try{ await auth.signInWithEmailAndPassword(phoneToEmail(phone), pass); }
-  catch(e){ alert("Wrong phone or password. If you never registered, tap Register first."); }
+  catch(e){ alert("Wrong phone or password. If never registered, tap Register first."); }
 }
 async function register(){
   let name=document.getElementById("fullName").value.trim();
@@ -102,50 +131,107 @@ async function register(){
   if(!name||!phone||!pass) return alert("Fill name, phone and password");
   try{
     let res=await auth.createUserWithEmailAndPassword(phoneToEmail(phone), pass);
-    let ref=db.collection("members").doc(res.user.uid);
-    let old=await ref.get();
-    if(old.exists){ await ref.update({name, phone, email:phoneToEmail(phone)}); }
-    else{ await ref.set({name, phone, email:phoneToEmail(phone), role:"member", monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
-    alert("Welcome "+name+"! Now login with your phone + password.");
-  }catch(e){ alert(e.message); }
+    await db.collection("members").doc(res.user.uid).set({name, phone, email:phoneToEmail(phone), role:"member", monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    alert("Welcome "+name+"!");
+  }catch(e){
+    if(e.code==="auth/email-already-in-use"){ try{ await auth.signInWithEmailAndPassword(phoneToEmail(phone), pass); }catch(err){ alert("Phone already registered. Tap Login with old password."); } }
+    else alert(e.message);
+  }
 }
 async function logout(){ await auth.signOut(); location.reload(); }
+async function changeMyPassword(){
+  let cur=document.getElementById("curPass").value;
+  let nw=document.getElementById("newPass").value;
+  let cf=document.getElementById("confirmPass").value;
+  if(nw.length<6) return alert("New password must be at least 6 characters");
+  if(nw!==cf) return alert("New passwords do not match");
+  try{
+    let cred=firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, cur);
+    await auth.currentUser.reauthenticateWithCredential(cred);
+    await auth.currentUser.updatePassword(nw);
+    alert("Password changed! Use new password next time.");
+    document.getElementById("curPass").value=""; document.getElementById("newPass").value=""; document.getElementById("confirmPass").value="";
+  }catch(e){ alert(e.message); }
+}
 auth.onAuthStateChanged(async u=>{
   document.body.classList.toggle("logged-in", !!u);
   document.getElementById("authBox").classList.toggle("hidden", !!u);
   document.getElementById("homeBox").classList.toggle("hidden", !u);
   document.getElementById("topbar").style.display=u?"flex":"none";
-  document.getElementById("logoutBtn").style.display=u?"inline-block":"none";
   if(!u){ document.getElementById("adminBox").classList.add("hidden"); return; }
   currentUid=u.uid;
-  let doc=await db.collection("members").doc(u.uid).get();
-  let data=doc.data()||{};
-  currentName=data.name||u.email;
-  isAdmin=data.role==="admin";
+  let phone=u.email.split("@")[0];
+  let q=await db.collection("members").where("phone","==",phone).get();
+  let data={}, docId=u.uid;
+  if(!q.empty){ docId=q.docs[0].id; data=q.docs[0].data(); }
+  else { let d=await db.collection("members").doc(u.uid).get(); data=d.data()||{}; }
+  currentMemberId=docId; currentName=data.name||u.email;
+  isAdmin=["admin","chairman","secretary"].includes(data.role);
   document.getElementById("topName").innerText=currentName;
   document.getElementById("myName").innerText=currentName;
-  document.getElementById("roleBadge").innerText=isAdmin?"ADMIN":"MEMBER";
+  document.getElementById("roleBadge").innerText=isAdmin?("ADMIN - "+(data.role||"").toUpperCase()):"MEMBER";
   if(isAdmin) document.getElementById("adminBox").classList.remove("hidden");
   loadMyData(); if(isAdmin) loadAdmin();
 });
 function calcBalance(m){ return (Number(m.monthly||0)+Number(m.donations||0))-(Number(m.loan||0)+Number(m.fines||0)+Number(m.debt||0)); }
 async function loadMyData(){
-  let doc=await db.collection("members").doc(currentUid).get();
+  let doc=await db.collection("members").doc(currentMemberId).get();
   let m=doc.data()||{};
   let bal=calcBalance(m);
   document.getElementById("myBalance").innerText="E"+bal;
   document.getElementById("topAvailable").innerText="E"+bal;
-  document.getElementById("myBreakdown").innerText=`Monthly: E${m.monthly||0} • Donations: E${m.donations||0} • Loan: E${m.loan||0} • Fines: E${m.fines||0} • Debt: E${m.debt||0}`;
-  let snap=await db.collection("members").doc(currentUid).collection("transactions").orderBy("createdAt","desc").get();
+  document.getElementById("myBreakdown").innerHTML=`
+    <div class="balRow"><span>Monthly</span><b>E${m.monthly||0}</b></div>
+    <div class="balRow"><span>Donations</span><b>E${m.donations||0}</b></div>
+    <div class="balRow red"><span>Loan</span><b>E${m.loan||0}</b></div>
+    <div class="balRow red"><span>Fines</span><b>E${m.fines||0}</b></div>
+    <div class="balRow red"><span>Debt</span><b>E${m.debt||0}</b></div>
+  `;
+  let snap=await db.collection("members").doc(currentMemberId).collection("transactions").orderBy("createdAt","desc").get();
   let html="";
   snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; html+=`<div class="txRow"><span>${date} - ${t.type}<br><small>${t.note||""}</small></span><b>E${t.amount}</b></div>`; });
-  document.getElementById("myHistory").innerHTML=html||"No history yet - starting fresh at E0";
+  document.getElementById("myHistory").innerHTML=html||"No records yet";
 }
 async function loadAdmin(){
-  let snap=await db.collection("members").get(); let list="", sel="";
-  snap.forEach(d=>{ let m=d.data(); let bal=calcBalance(m); list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""} • E${bal} • ${m.role||"member"}</small></span><button class="small" onclick="downloadHistory('${d.id}','${(m.name||"member").replace(/'/g,"")}')">📥</button></div>`; sel+=`<option value="${d.id}">${m.name||m.email}</option>`; });
+  let snap=await db.collection("members").get(); let list="", sel="", roleSel="";
+  let totalMonthly=0,totalDon=0,totalLoan=0,totalFines=0,totalDebt=0, debtHtml="", totalOwed=0; debtText="DEBT REPORT - AMADODANA ASE HLANE\n\n";
+  snap.forEach(d=>{ let m=d.data(); let bal=calcBalance(m);
+    totalMonthly+=Number(m.monthly||0); totalDon+=Number(m.donations||0); totalLoan+=Number(m.loan||0); totalFines+=Number(m.fines||0); totalDebt+=Number(m.debt||0);
+    list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||""} • E${bal} • ${m.role||"member"}</small></span><button class="small" onclick="downloadHistory('${d.id}','${(m.name||"member").replace(/'/g,"")}')">📥</button></div>`;
+    sel+=`<option value="${d.id}">${m.name||m.email} (${m.phone||""})</option>`; roleSel+=`<option value="${d.id}">${m.name||m.email} - ${m.role||"member"}</option>`;
+    let owed=Number(m.fines||0)+Number(m.debt||0)+Number(m.loan||0);
+    if(owed>0){ totalOwed+=owed; debtHtml+=`<div class="debtRow"><b>${m.name||""}</b><span class="amt">E${owed}</span><br><small>${m.phone||""}</small><br><small>Fines E${m.fines||0} | Debt E${m.debt||0} | Loan E${m.loan||0}</small><br><button class="whatsapp small" style="width:100%;margin-top:6px" onclick="whatsappReminder('${m.phone||""}','${(m.name||"").replace(/'/g,"")}',${owed})">WhatsApp Reminder</button></div>`; debtText+=`${m.name} - E${owed} (Fines E${m.fines||0}, Debt E${m.debt||0}, Loan E${m.loan||0})\n`; }
+  });
   document.getElementById("membersList").innerHTML=list;
   document.getElementById("txMember").innerHTML=sel;
+  document.getElementById("roleMember").innerHTML=roleSel;
+  document.getElementById("choirTotals").innerText=`Choir Totals: Monthly E${totalMonthly} • Donations E${totalDon} • Loans E${totalLoan} • Fines E${totalFines} • Debt E${totalDebt}`;
+  document.getElementById("debtReport").innerHTML=debtHtml||"No debts - everyone is clean!";
+  debtText+=`\nTotal Owed to Choir: E${totalOwed}`;
+  document.getElementById("debtReport").innerHTML+=`<div style="display:flex;justify-content:space-between;font-weight:bold;margin-top:10px"><span>Total Owed to Choir</span><span style="color:#c0392b">E${totalOwed}</span></div>`;
+}
+function whatsappReminder(phone, name, amount){
+  let msg=encodeURIComponent(`Hello ${name}, this is Amadodana Ase Hlane. You owe E${amount} to the choir. Please pay as soon as possible. Thank you!`);
+  let clean=phone.replace(/\D/g,""); if(clean.startsWith("0")) clean="268"+clean.substring(1); if(!clean.startsWith("268")) clean="268"+clean;
+  window.open("https://wa.me/"+clean+"?text="+msg,"_blank");
+}
+async function copyDebtReport(){
+  try{ await navigator.clipboard.writeText(debtText); alert("Debt Report copied! Paste in WhatsApp."); }catch(e){ alert(debtText); }
+}
+async function updateRole(){
+  let id=document.getElementById("roleMember").value; let role=document.getElementById("roleSelect").value;
+  await db.collection("members").doc(id).update({role});
+  alert("Role updated to "+role); loadAdmin();
+}
+async function addMember(){
+  let name=document.getElementById("addName").value.trim(); let phone=document.getElementById("addPhone").value.trim(); let pass=document.getElementById("addPass").value; let role=document.getElementById("addRole").value;
+  if(!name||!phone||!pass) return alert("Fill name, phone, password");
+  try{
+    let res=await secondary.auth().createUserWithEmailAndPassword(phoneToEmail(phone), pass);
+    await db.collection("members").doc(res.user.uid).set({name, phone, email:phoneToEmail(phone), role, monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await secondary.auth().signOut();
+    alert("Member added: "+name); document.getElementById("addName").value=""; document.getElementById("addPhone").value=""; document.getElementById("addPass").value=""; loadAdmin();
+  }catch(e){ alert(e.message); }
 }
 async function addTransaction(){
   let uid=document.getElementById("txMember").value; let type=document.getElementById("txType").value; let amount=Number(document.getElementById("txAmount").value); let note=document.getElementById("txNote").value;
@@ -158,7 +244,18 @@ async function addTransaction(){
   if(type==="Loan") inc.loan=firebase.firestore.FieldValue.increment(amount);
   if(type==="Payout") inc.monthly=firebase.firestore.FieldValue.increment(-amount);
   await db.collection("members").doc(uid).update(inc);
-  alert("Added!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadMyData(); loadAdmin();
+  alert("Saved!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadMyData(); loadAdmin();
+}
+async function recalculateTotals(){
+  if(!confirm("Recalculate all members from their transactions? This will fix any wrong totals.")) return;
+  let snap=await db.collection("members").get();
+  for(let doc of snap.docs){
+    let tx=await db.collection("members").doc(doc.id).collection("transactions").get();
+    let monthly=0, donations=0, fines=0, loan=0;
+    tx.forEach(d=>{ let t=d.data(); if(t.type==="Contribution") monthly+=Number(t.amount||0); if(t.type==="Donation") donations+=Number(t.amount||0); if(t.type==="Fine") fines+=Number(t.amount||0); if(t.type==="Loan") loan+=Number(t.amount||0); if(t.type==="Payout") monthly-=Number(t.amount||0); });
+    await db.collection("members").doc(doc.id).update({monthly, donations, fines, loan});
+  }
+  alert("Choir totals recalculated!"); loadMyData(); loadAdmin();
 }
 async function downloadHistory(uid,name){
   let snap=await db.collection("members").doc(uid).collection("transactions").orderBy("createdAt","desc").get(); let csv="Date,Type,Amount,Note\n";
