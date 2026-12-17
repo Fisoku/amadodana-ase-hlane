@@ -171,6 +171,7 @@ auth.onAuthStateChanged(async u=>{
  db.collection("members").doc(u.uid).onSnapshot(d=>{
   me={id:u.uid,...d.data()};
   document.getElementById("welcome").textContent="Sawubona, "+me.name;
+  document.getElementById("myPhoto").src = me.photoURL || "icon-192.png";
   document.getElementById("mMonthly").textContent=money(me.monthly);
   document.getElementById("mDonations").textContent=money(me.donations);
   document.getElementById("mFines").textContent=money(me.fines);
@@ -214,7 +215,7 @@ function loadMembers(){
    members.push(m);
    sel.innerHTML+=`<option value="${d.id}">${m.name} (${m.phone})</option>`;
    roleSel.innerHTML+=`<option value="${d.id}">${m.name} (${m.phone}) - ${m.role||"member"}</option>`;
-   list.innerHTML+=`<div class="row"><span>${m.name}<br><small>${m.phone} | ${m.role||"member"}</small></span><b>Debt ${money(m.debt)} | Loan ${money(m.loan)}</b></div>`;
+  list.innerHTML+=`<div class="row"><span><img class="memberPhoto" src="${m.photoURL||'icon-192.png'}">${m.name}<br><small>${m.phone} | ${m.role||"member"}</small></span><b>Debt ${money(m.debt)} | Loan ${money(m.loan)}</b></div>`;
   });
   if(oldSel)sel.value=oldSel;
   if(oldRoleSel)roleSel.value=oldRoleSel;
