@@ -289,6 +289,18 @@ async function recalc(){
  await db.collection("totals").doc("choir").set({monthly,donations,loans});
  alert("Choir totals updated");
 }
+
+async function uploadPhoto(input){
+  const file = input.files[0];
+  if(!file) return;
+  try{
+    const ref = firebase.storage().ref().child('profile_pictures/' + auth.currentUser.uid + '.jpg');
+    await ref.put(file);
+    const url = await ref.getDownloadURL();
+    await db.collection("members").doc(auth.currentUser.uid).update({ photoURL: url });
+    alert("Profile picture updated");
+  }catch(e){ alert(e.message) }
+}
 </script>
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
