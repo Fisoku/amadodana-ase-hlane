@@ -189,11 +189,15 @@ auth.onAuthStateChanged(async u=>{
   document.getElementById("cCollected").textContent=money((t.monthly||0)+(t.donations||0));
   document.getElementById("cLoans").textContent=money(t.loans);
   document.getElementById("cAvailable").textContent=money((t.monthly||0)+(t.donations||0)-(t.loans||0));
+  document.getElementById("topAvailable").textContent=document.getElementById("cAvailable").textContent;
  });
 
  db.collection("members").doc(u.uid).onSnapshot(d=>{
   me={id:u.uid,...d.data()};
   document.getElementById("welcome").textContent="Sawubona, "+me.name;
+  document.getElementById("topPhoto").src = me.photoURL || "icon-192.png";
+document.getElementById("myPhoto").src = me.photoURL || "icon-192.png";
+document.getElementById("topBadge").textContent = (me.role || "member").toUpperCase();
   document.getElementById("myPhoto").src = me.photoURL || "icon-192.png";
   document.getElementById("mMonthly").textContent=money(me.monthly);
   document.getElementById("mDonations").textContent=money(me.donations);
