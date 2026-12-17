@@ -41,7 +41,7 @@ input:focus,select:focus{border-color:#c9a227;outline:none;box-shadow:0 0 0 3px 
 .login-premium input{background:#fff}
 .login-premium button{width:100%;margin-top:5px}
 </style></head><body>
- <div class="topbar" id="topbar">
+ <div class="topbar" id="topbar" style="display:none">
   <img id="topPhoto" onclick="document.getElementById('photoInput').click()" src="icon-192.png">
   <div class="title">
     <b>AMADODANA ASE HLANE</b><br>
@@ -200,6 +200,7 @@ auth.onAuthStateChanged(async u=>{
  document.getElementById("authBox").classList.toggle("hidden",!!u);
  document.getElementById("homeBox").classList.toggle("hidden",!u);
  document.getElementById("choirBox").classList.toggle("hidden",!u);
+ document.getElementById("topbar").style.display = u ? "flex" : "none";
  if(!u){document.getElementById("adminBox").classList.add("hidden");me=null;membersLoaded=false;return}
 
  db.collection("totals").doc("choir").onSnapshot(d=>{
