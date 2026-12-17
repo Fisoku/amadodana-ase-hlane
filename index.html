@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f3d2e">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
+<style>.memberPhoto{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#eee;vertical-align:middle;margin-right:8px}
 body{font-family:Arial,sans-serif;background:#0f3d2e;color:#fff;margin:0;padding:16px}
 .card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:12px auto;max-width:520px}
 input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
@@ -36,6 +36,11 @@ small{color:#555}.owing{color:#b00020}
 
 <div class="card hidden" id="homeBox">
 <h3 id="welcome"></h3>
+ <div style="text-align:center">
+  <img id="myPhoto" onclick="document.getElementById('photoInput').click()" style="width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee;cursor:pointer" src="">
+  <br><small>Tap picture to change</small>
+  <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+</div>
 <div class="row"><span>My Monthly Contributions</span><b id="mMonthly">E0</b></div>
 <div class="row"><span>My Donations</span><b id="mDonations">E0</b></div>
 <div class="row"><span>Fines Owing</span><b id="mFines">E0</b></div>
@@ -103,6 +108,7 @@ small{color:#555}.owing{color:#b00020}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyApMo06lz2MHaY0AlLU33ufDyfGm_XYuqk",authDomain:"amadodana-ase-hlane.firebaseapp.com",projectId:"amadodana-ase-hlane",storageBucket:"amadodana-ase-hlane.firebasestorage.app",messagingSenderId:"6781420664",appId:"1:6781420664:web:79f566ed81e3ea17f0d98d"};
 firebase.initializeApp(firebaseConfig);
