@@ -9,36 +9,38 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-html,body{overflow-x:hidden}
-body{margin:0;background:#f2f2f2;padding:12px 12px 20px}
+body{margin:0;background:#f2f2f2;padding:12px}
+body.logged-in{padding-top:76px}
 .hidden{display:none !important}
-.topbar{position:sticky;top:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:100;margin:-12px -12px 12px}
+/* === FIXED BAR - STAYS AT TOP === */
+.topbar{position:fixed;top:0;left:0;right:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:999;border-bottom:3px solid #c9a227;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .topbar img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
 .title{flex:1;line-height:1.2}.title b{font-size:14px}.title small{color:#d8c98a;font-size:11px}
 .badge{background:#c9a227;color:#000;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:bold}
-.balanceBox{text-align:right;font-size:12px}.balanceBox b{color:#fff;font-size:16px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.balanceBox{text-align:right;font-size:12px}.balanceBox b{font-size:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
 h3{margin:0 0 12px;color:#0f3d2e;border-bottom:2px solid #c9a227;padding-bottom:6px}
-h4{margin:16px 0 10px;color:#0f3d2e}
 input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:16px}
-button{padding:12px 14px;border:none;border-radius:12px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;font-size:15px;margin-bottom:8px}
-button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#fff}button.small{padding:7px 10px;font-size:12px}
+button{padding:12px;border:none;border-radius:12px;background:#c9a227;font-weight:bold;cursor:pointer;font-size:15px;margin-bottom:8px;width:100%}
+button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#fff}button.small{padding:7px 10px;font-size:12px;width:auto}
 .memberRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px}
-.login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:22px 18px}
-.login-card h2{color:#fff;font-size:22px;margin:10px 0 2px}
-.login-sub{color:#d8c98a;font-size:13px;margin:0 0 18px}
-.login-card h3{color:#c9a227;border:none;text-align:center;font-size:20px;margin:15px 0}
-.login-logo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #c9a227}
-.login-card input{background:#fff;border-radius:12px}
-.login-card button{width:100%}
-.footer{color:#d8c98a;font-size:12px;margin-top:18px;line-height:1.5;text-align:center}
 .txRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+/* === LOGIN - KEEP EXACTLY LIKE YOUR PHOTO === */
+.login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:24px 18px;border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.login-logo{width:115px;height:115px;border-radius:50%;object-fit:cover;border:3px solid #c9a227;box-shadow:0 0 0 4px rgba(201,162,39,.2)}
+.login-card h2{color:#fff;font-size:24px;margin:14px 0 2px;line-height:1.1;font-weight:800}
+.login-sub{color:#d8c98a;font-size:14px;margin:0 0 18px}
+.login-card h3{color:#c9a227;border:none;text-align:center;font-size:24px;margin:14px 0 18px;font-weight:800}
+.login-card input{background:#fff;border:none;border-radius:16px;padding:16px 18px;font-size:17px;margin-bottom:14px;outline:none}
+.login-card button{background:#c9a227;color:#000;border-radius:16px;padding:16px;font-size:18px;font-weight:800;margin-bottom:12px}
+.footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6;text-align:center}
+.footer b{color:#fff}
 </style>
 </head>
 <body>
 <div class="topbar" id="topbar" style="display:none">
-<img src="logo.png"><div class="title"><b id="topName">AMADODANA ASE HLANE</b><br><small>Stokvel & Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
-<img src="logo.png" style="width:38px;height:38px"><div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
+<img src="logo.png"><div class="title"><b id="topName">AMADODANA</b><br><small>Stokvel & Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
+<div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
 </div>
 
 <div class="card login-card" id="authBox">
@@ -55,7 +57,7 @@ button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#
 </div>
 
 <div id="homeBox" class="hidden">
-<div class="card"><h3>My Balance</h3><h1 id="myBalance" style="color:#0f3d2e;margin:0">E0</h1><p id="myName"></p><p id="myBreakdown" style="font-size:13px;color:#555"></p></div>
+<div class="card"><h3>My Balance</h3><h1 id="myBalance" style="margin:0;color:#0f3d2e">E0</h1><p id="myName"></p><p id="myBreakdown" style="font-size:13px;color:#555"></p></div>
 <div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentUid, currentName)">📥 Download My History</button></div>
 </div>
 
@@ -63,7 +65,7 @@ button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#
 <h3>Admin Panel</h3>
 <h4>💰 Add Transaction</h4>
 <select id="txMember"></select>
-<select id="txType"><option value="Contribution">Contribution</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option><option value="Donation">Donation</option></select>
+<select id="txType"><option value="Contribution">Contribution</option><option value="Donation">Donation</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option></select>
 <input id="txAmount" type="number" placeholder="Amount">
 <input id="txNote" placeholder="Note">
 <button onclick="addTransaction()">Add Transaction</button>
@@ -74,7 +76,7 @@ button.green{background:#0f3d2e;color:#fff}button.red{background:#c0392b;color:#
 
 <script>
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_WORKING_AIza_KEY_HERE",
+  apiKey: "AIzaSyApMo06lz2MHaY0AlLU33ufDyfGm_XYuqk",
   authDomain: "amadodana-ase-hlane.firebaseapp.com",
   projectId: "amadodana-ase-hlane",
   storageBucket: "amadodana-ase-hlane.firebasestorage.app",
@@ -87,60 +89,61 @@ const db = firebase.firestore();
 let currentUid="", currentName="", isAdmin=false;
 function phoneToEmail(p){ p=p.trim(); return p.includes("@") ? p : p+"@amadodana.com"; }
 async function login(){
-  let email = phoneToEmail(document.getElementById("loginPhone").value);
-  let pass = document.getElementById("loginPass").value;
-  if(!email || !pass) return alert("Enter phone and password");
-  try{ await auth.signInWithEmailAndPassword(email, pass); }
-  catch(e){ alert(e.message); }
+  let phone=document.getElementById("loginPhone").value.trim();
+  let pass=document.getElementById("loginPass").value;
+  if(!phone||!pass) return alert("Enter phone and password");
+  try{ await auth.signInWithEmailAndPassword(phoneToEmail(phone), pass); }
+  catch(e){ alert("Wrong phone or password. If you never registered, tap Register first."); }
 }
 async function register(){
-  let name = document.getElementById("fullName").value.trim();
-  let phone = document.getElementById("loginPhone").value.trim();
-  let pass = document.getElementById("loginPass").value;
-  if(!name || !phone || !pass) return alert("Fill full name, phone and password to register");
-  let email = phoneToEmail(phone);
+  let name=document.getElementById("fullName").value.trim();
+  let phone=document.getElementById("loginPhone").value.trim();
+  let pass=document.getElementById("loginPass").value;
+  if(!name||!phone||!pass) return alert("Fill name, phone and password");
   try{
-    let res = await auth.createUserWithEmailAndPassword(email, pass);
-    await db.collection("members").doc(res.user.uid).set({name, email, phone, role:"member", monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-    alert("Welcome " + name + "! You are registered.");
+    let res=await auth.createUserWithEmailAndPassword(phoneToEmail(phone), pass);
+    let ref=db.collection("members").doc(res.user.uid);
+    let old=await ref.get();
+    if(old.exists){ await ref.update({name, phone, email:phoneToEmail(phone)}); }
+    else{ await ref.set({name, phone, email:phoneToEmail(phone), role:"member", monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+    alert("Welcome "+name+"! Now login with your phone + password.");
   }catch(e){ alert(e.message); }
 }
 async function logout(){ await auth.signOut(); location.reload(); }
 auth.onAuthStateChanged(async u=>{
+  document.body.classList.toggle("logged-in", !!u);
   document.getElementById("authBox").classList.toggle("hidden", !!u);
   document.getElementById("homeBox").classList.toggle("hidden", !u);
-  document.getElementById("topbar").style.display = u ? "flex" : "none";
-  document.getElementById("logoutBtn").style.display = u ? "inline-block" : "none";
+  document.getElementById("topbar").style.display=u?"flex":"none";
+  document.getElementById("logoutBtn").style.display=u?"inline-block":"none";
   if(!u){ document.getElementById("adminBox").classList.add("hidden"); return; }
-  currentUid = u.uid;
-  let doc = await db.collection("members").doc(u.uid).get();
-  let data = doc.data() || {};
-  currentName = data.name || u.email;
-  isAdmin = data.role === "admin";
-  document.getElementById("topName").innerText = currentName;
-  document.getElementById("myName").innerText = currentName;
-  document.getElementById("roleBadge").innerText = isAdmin ? "ADMIN" : "MEMBER";
+  currentUid=u.uid;
+  let doc=await db.collection("members").doc(u.uid).get();
+  let data=doc.data()||{};
+  currentName=data.name||u.email;
+  isAdmin=data.role==="admin";
+  document.getElementById("topName").innerText=currentName;
+  document.getElementById("myName").innerText=currentName;
+  document.getElementById("roleBadge").innerText=isAdmin?"ADMIN":"MEMBER";
   if(isAdmin) document.getElementById("adminBox").classList.remove("hidden");
   loadMyData(); if(isAdmin) loadAdmin();
 });
-function calcBalance(m){
-  return (Number(m.monthly||0) + Number(m.donations||0)) - (Number(m.loan||0) + Number(m.fines||0) + Number(m.debt||0));
-}
+function calcBalance(m){ return (Number(m.monthly||0)+Number(m.donations||0))-(Number(m.loan||0)+Number(m.fines||0)+Number(m.debt||0)); }
 async function loadMyData(){
-  let doc = await db.collection("members").doc(currentUid).get();
-  let m = doc.data() || {};
-  let bal = calcBalance(m);
+  let doc=await db.collection("members").doc(currentUid).get();
+  let m=doc.data()||{};
+  let bal=calcBalance(m);
   document.getElementById("myBalance").innerText="E"+bal;
   document.getElementById("topAvailable").innerText="E"+bal;
-  document.getElementById("myBreakdown").innerText = `Monthly: E${m.monthly||0} • Donations: E${m.donations||0} • Loan: E${m.loan||0} • Fines: E${m.fines||0} • Debt: E${m.debt||0}`;
-  let snap = await db.collection("members").doc(currentUid).collection("transactions").orderBy("createdAt","desc").get();
+  document.getElementById("myBreakdown").innerText=`Monthly: E${m.monthly||0} • Donations: E${m.donations||0} • Loan: E${m.loan||0} • Fines: E${m.fines||0} • Debt: E${m.debt||0}`;
+  let snap=await db.collection("members").doc(currentUid).collection("transactions").orderBy("createdAt","desc").get();
   let html="";
   snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; html+=`<div class="txRow"><span>${date} - ${t.type}<br><small>${t.note||""}</small></span><b>E${t.amount}</b></div>`; });
-  document.getElementById("myHistory").innerHTML=html||"No history yet";
+  document.getElementById("myHistory").innerHTML=html||"No history yet - starting fresh at E0";
 }
 async function loadAdmin(){
-  let users = await db.collection("members").get(); let list="", sel="";
-  users.forEach(d=>{ let m=d.data(); let bal=calcBalance(m); list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""} • Balance: E${bal} • ${m.role||"member"}</small></span><button class="small" onclick="downloadHistory('${d.id}','${(m.name||"member").replace(/'/g,"")}')">📥 Download</button></div>`; sel+=`<option value="${d.id}">${m.name||m.email}</option>`; });
+  let snap=await db.collection("members").get(); let list="", sel="";
+  snap.forEach(d=>{ let m=d.data(); let bal=calcBalance(m); list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||m.email||""} • E${bal} • ${m.role||"member"}</small></span><button class="small" onclick="downloadHistory('${d.id}','${(m.name||"member").replace(/'/g,"")}')">📥</button></div>`; sel+=`<option value="${d.id}">${m.name||m.email}</option>`; });
   document.getElementById("membersList").innerHTML=list;
   document.getElementById("txMember").innerHTML=sel;
 }
@@ -148,14 +151,13 @@ async function addTransaction(){
   let uid=document.getElementById("txMember").value; let type=document.getElementById("txType").value; let amount=Number(document.getElementById("txAmount").value); let note=document.getElementById("txNote").value;
   if(!amount) return alert("Enter amount");
   await db.collection("members").doc(uid).collection("transactions").add({type,amount,note,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  let ref=db.collection("members").doc(uid);
   let inc={};
   if(type==="Contribution") inc.monthly=firebase.firestore.FieldValue.increment(amount);
   if(type==="Donation") inc.donations=firebase.firestore.FieldValue.increment(amount);
   if(type==="Fine") inc.fines=firebase.firestore.FieldValue.increment(amount);
   if(type==="Loan") inc.loan=firebase.firestore.FieldValue.increment(amount);
   if(type==="Payout") inc.monthly=firebase.firestore.FieldValue.increment(-amount);
-  await ref.update(inc);
+  await db.collection("members").doc(uid).update(inc);
   alert("Added!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadMyData(); loadAdmin();
 }
 async function downloadHistory(uid,name){
