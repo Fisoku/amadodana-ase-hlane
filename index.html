@@ -13,7 +13,30 @@ button{background:#c9a227;border:0;font-weight:bold;cursor:pointer}
 .wa{background:#25d366;color:#fff;padding:9px;font-size:14px}
 .hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
 small{color:#555}.owing{color:#b00020}
+ .topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#0f3d2e,#0a2a1f);box-shadow:0 4px 20px rgba(0,0,0,.35);border-bottom:2px solid #c9a227}
+.topbar img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;cursor:pointer}
+.topbar .title{flex:1;line-height:1.1}
+.topbar .title b{font-size:16px;letter-spacing:.5px;color:#fff}
+.topbar .title small{color:#d8c98a;font-size:11px}
+.badge{display:inline-block;background:#c9a227;color:#0f3d2e;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:20px;margin-top:3px;text-transform:uppercase}
+.balanceBox{text-align:right;line-height:1.1}
+.balanceBox small{font-size:10px;color:#d8c98a;text-transform:uppercase;letter-spacing:.5px}
+.balanceBox b{font-size:16px;color:#fff}#choirBadge{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
+body{padding-top:70px}
 </style></head><body>
+ <div class="topbar" id="topbar">
+  <img id="topPhoto" onclick="document.getElementById('photoInput').click()" src="icon-192.png">
+  <div class="title">
+    <b>AMADODANA ASE HLANE</b><br>
+    <small>Stokvel & Choir</small><br>
+    <span class="badge" id="topBadge">MEMBER</span>
+  </div>
+    <img id="choirBadge" src="logo.png">
+  <div class="balanceBox">
+    <small>Available</small><br>
+    <b id="topAvailable">E0</b>
+  </div>
+</div>
 <h2 style="text-align:center">Amadodana Ase Hlane</h2>
 
 <div class="card" id="authBox">
