@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AMADODANA ASE HLANE</title>
-<!-- iPHONE + ANDROID APP -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Amadodana">
 <meta name="theme-color" content="#0f3d2e">
-<link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -27,6 +26,11 @@ body.logged-in{padding-top:76px}
 .badge{background:#c9a227;color:#000;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:bold}
 .balanceBox{text-align:right;font-size:12px}.balanceBox b{font-size:16px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.card.greenCard{background:#0f3d2e;color:#fff}
+.card.greenCard h3{color:#fff;border-bottom-color:#c9a227}
+.card.greenCard .balRow{border-bottom-color:rgba(255,255,255,.15)}
+.card.greenCard .balRow b{color:#fff}
+.card.greenCard .balRow.red b{color:#ff9a9a}
 h3{margin:0 0 12px;color:#0f3d2e;border-bottom:2px solid #c9a227;padding-bottom:6px}
 h4{margin:16px 0 10px;color:#0f3d2e}
 input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:16px}
@@ -53,14 +57,14 @@ button.whatsapp{background:#25D366;color:#fff}
 </head>
 <body>
 <div class="topbar" id="topbar" style="display:none">
-<img src="logo.png"><div class="title"><b id="topName">AMADODANA</b><br><small>Stokvel & Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
-<div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
+<img src="logo.png"><div class="title"><b id="topName">AMADODANA</b><br><small>Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
+<div class="balanceBox"><small>CHOIR TOTAL</small><br><b id="topAvailable">E0</b></div>
 </div>
 
 <div class="card login-card" id="authBox">
 <img src="logo.png" class="login-logo">
 <h2>AMADODANA ASE HLANE</h2>
-<p class="login-sub">Ephesians 5:19 • Stokvel & Choir</p>
+<p class="login-sub">Ephesians 5:19 • Choir</p>
 <h3>Welcome Back</h3>
 <input id="fullName" placeholder="Full name (new members only)">
 <input id="loginPhone" placeholder="Phone e.g. 78011871" inputmode="numeric">
@@ -71,8 +75,10 @@ button.whatsapp{background:#25D366;color:#fff}
 </div>
 
 <div id="homeBox" class="hidden">
-<div class="card"><h3>My Balance</h3><h1 id="myBalance" style="margin:0;color:#0f3d2e">E0</h1><p id="myName"></p><div id="myBreakdown"></div></div>
-<div class="card"><h3>My History</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentMemberId, currentName)">📥 Download My History</button></div>
+<!-- ONLY ONE CARD - CHOIR TOTAL FOR EVERYONE -->
+<div class="card greenCard"><h3>Choir Total Balance</h3><h1 id="choirBalance" style="margin:0;color:#c9a227">E0</h1><p style="font-size:13px;color:#d8c98a">Total for all members combined</p><div id="choirBreakdown"></div></div>
+
+<div class="card"><h3>Choir History - All Transactions</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentMemberId, currentName)">📥 Download Choir History</button></div>
 <div class="card"><h3>Change My Password</h3>
 <input id="curPass" type="password" placeholder="Current password">
 <input id="newPass" type="password" placeholder="New password (at least 6 characters)">
@@ -175,28 +181,38 @@ auth.onAuthStateChanged(async u=>{
   currentMemberId=docId; currentName=data.name||u.email;
   isAdmin=["admin","chairman","secretary"].includes(data.role);
   document.getElementById("topName").innerText=currentName;
-  document.getElementById("myName").innerText=currentName;
   document.getElementById("roleBadge").innerText=isAdmin?("ADMIN - "+(data.role||"").toUpperCase()):"MEMBER";
   if(isAdmin) document.getElementById("adminBox").classList.remove("hidden");
-  loadMyData(); if(isAdmin) loadAdmin();
+  loadChoirTotalsForAll(); loadChoirHistory(); if(isAdmin) loadAdmin();
 });
 function calcBalance(m){ return (Number(m.monthly||0)+Number(m.donations||0))-(Number(m.loan||0)+Number(m.fines||0)+Number(m.debt||0)); }
-async function loadMyData(){
-  let doc=await db.collection("members").doc(currentMemberId).get();
-  let m=doc.data()||{};
-  let bal=calcBalance(m);
-  document.getElementById("myBalance").innerText="E"+bal;
-  document.getElementById("topAvailable").innerText="E"+bal;
-  document.getElementById("myBreakdown").innerHTML=`
-    <div class="balRow"><span>Monthly</span><b>E${m.monthly||0}</b></div>
-    <div class="balRow"><span>Donations</span><b>E${m.donations||0}</b></div>
-    <div class="balRow red"><span>Loan</span><b>E${m.loan||0}</b></div>
-    <div class="balRow red"><span>Fines</span><b>E${m.fines||0}</b></div>
-    <div class="balRow red"><span>Debt</span><b>E${m.debt||0}</b></div>
+// CHOIR TOTAL - SAME FOR EVERY MEMBER
+async function loadChoirTotalsForAll(){
+  let snap=await db.collection("members").get();
+  let monthly=0, donations=0, fines=0, loan=0, debt=0;
+  snap.forEach(d=>{ let m=d.data(); monthly+=Number(m.monthly||0); donations+=Number(m.donations||0); fines+=Number(m.fines||0); loan+=Number(m.loan||0); debt+=Number(m.debt||0); });
+  let total=(monthly+donations)-(loan+fines+debt);
+  document.getElementById("choirBalance").innerText="E"+total;
+  document.getElementById("topAvailable").innerText="E"+total;
+  document.getElementById("choirBreakdown").innerHTML=`
+    <div class="balRow"><span>Monthly Contributions</span><b>E${monthly}</b></div>
+    <div class="balRow"><span>Donations</span><b>E${donations}</b></div>
+    <div class="balRow red"><span>Loans Out</span><b>E${loan}</b></div>
+    <div class="balRow red"><span>Fines Owing</span><b>E${fines}</b></div>
+    <div class="balRow red"><span>Debts Owing</span><b>E${debt}</b></div>
   `;
-  let snap=await db.collection("members").doc(currentMemberId).collection("transactions").orderBy("createdAt","desc").get();
+}
+// CHOIR HISTORY - EVERY TRANSACTION VISIBLE TO EVERY MEMBER
+async function loadChoirHistory(){
+  let membersSnap=await db.collection("members").get();
+  let names={}; membersSnap.forEach(d=>{ names[d.id]=(d.data().name||""); });
+  let snap=await db.collectionGroup("transactions").orderBy("createdAt","desc").limit(100).get();
   let html="";
-  snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; html+=`<div class="txRow"><span>${date} - ${t.type}<br><small>${t.note||""}</small></span><b>E${t.amount}</b></div>`; });
+  snap.forEach(d=>{
+    let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():"";
+    let memberId=d.ref.parent.parent.id; let who=names[memberId]||"Member";
+    html+=`<div class="txRow"><span>${date} - ${who}<br><small>${t.type} - ${t.note||""}</small></span><b>E${t.amount}</b></div>`;
+  });
   document.getElementById("myHistory").innerHTML=html||"No records yet";
 }
 async function loadAdmin(){
@@ -237,7 +253,7 @@ async function addMember(){
     let res=await secondary.auth().createUserWithEmailAndPassword(phoneToEmail(phone), pass);
     await db.collection("members").doc(res.user.uid).set({name, phone, email:phoneToEmail(phone), role, monthly:0, donations:0, fines:0, loan:0, debt:0, photoURL:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     await secondary.auth().signOut();
-    alert("Member added: "+name); document.getElementById("addName").value=""; document.getElementById("addPhone").value=""; document.getElementById("addPass").value=""; loadAdmin();
+    alert("Member added: "+name); document.getElementById("addName").value=""; document.getElementById("addPhone").value=""; document.getElementById("addPass").value=""; loadAdmin(); loadChoirTotalsForAll(); loadChoirHistory();
   }catch(e){ alert(e.message); }
 }
 async function addTransaction(){
@@ -251,7 +267,7 @@ async function addTransaction(){
   if(type==="Loan") inc.loan=firebase.firestore.FieldValue.increment(amount);
   if(type==="Payout") inc.monthly=firebase.firestore.FieldValue.increment(-amount);
   await db.collection("members").doc(uid).update(inc);
-  alert("Saved!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadMyData(); loadAdmin();
+  alert("Saved!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadChoirTotalsForAll(); loadChoirHistory(); loadAdmin();
 }
 async function recalculateTotals(){
   if(!confirm("Recalculate all members from their transactions? This will fix any wrong totals.")) return;
@@ -262,12 +278,13 @@ async function recalculateTotals(){
     tx.forEach(d=>{ let t=d.data(); if(t.type==="Contribution") monthly+=Number(t.amount||0); if(t.type==="Donation") donations+=Number(t.amount||0); if(t.type==="Fine") fines+=Number(t.amount||0); if(t.type==="Loan") loan+=Number(t.amount||0); if(t.type==="Payout") monthly-=Number(t.amount||0); });
     await db.collection("members").doc(doc.id).update({monthly, donations, fines, loan});
   }
-  alert("Choir totals recalculated!"); loadMyData(); loadAdmin();
+  alert("Choir totals recalculated!"); loadChoirTotalsForAll(); loadChoirHistory(); loadAdmin();
 }
 async function downloadHistory(uid,name){
-  let snap=await db.collection("members").doc(uid).collection("transactions").orderBy("createdAt","desc").get(); let csv="Date,Type,Amount,Note\n";
-  snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; csv+=`${date},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
-  let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name+"_history.csv"; a.click();
+  let snap=await db.collectionGroup("transactions").orderBy("createdAt","desc").get(); let csv="Date,Type,Amount,Note\n";
+  let membersSnap=await db.collection("members").get(); let names={}; membersSnap.forEach(d=>{ names[d.id]=(d.data().name||""); });
+  snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; let who=names[d.ref.parent.parent.id]||""; csv+=`${date},${who},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
+  let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Choir_History.csv"; a.click();
 }
 </script>
 </body>
