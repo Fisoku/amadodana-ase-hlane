@@ -21,10 +21,11 @@ body{margin:0;background:#f2f2f2;padding:12px}
 body.logged-in{padding-top:76px}
 .hidden{display:none !important}
 .topbar{position:fixed;top:0;left:0;right:0;background:#0f3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:999;border-bottom:3px solid #c9a227;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.topbar img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
-.title{flex:1;line-height:1.2}.title b{font-size:14px}.title small{color:#d8c98a;font-size:11px}
+.profilePic{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;background:#c9a227;color:#0f3d2e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;cursor:pointer;overflow:hidden}
+.profilePic img{width:100%;height:100%;object-fit:cover}
+.title{flex:1;line-height:1.2;min-width:0}.title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.title small{color:#d8c98a;font-size:11px}
 .badge{background:#c9a227;color:#000;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:bold}
-.balanceBox{text-align:right;font-size:12px}.balanceBox b{font-size:16px}
+.balanceBox{text-align:right;font-size:12px;flex-shrink:0}.balanceBox b{font-size:16px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
 .card.greenCard{background:#0f3d2e;color:#fff}
 .card.greenCard h3{color:#fff;border-bottom-color:#c9a227}
@@ -40,8 +41,7 @@ button.whatsapp{background:#25D366;color:#fff}
 .memberRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px}
 .txRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
 .balRow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:15px}
-.balRow b{color:#0f3d2e}
-.balRow.red b{color:#c0392b}
+.balRow b{color:#0f3d2e}.balRow.red b{color:#c0392b}
 .debtRow{padding:10px 0;border-bottom:1px solid #eee}
 .debtRow b{font-size:16px}.debtRow .amt{float:right;color:#c0392b;font-weight:bold;font-size:16px}
 .login-card{text-align:center;background:linear-gradient(180deg,#0f3d2e,#0a2a1f);border:2px solid #c9a227;color:#fff;padding:24px 18px;border-radius:20px}
@@ -51,14 +51,16 @@ button.whatsapp{background:#25D366;color:#fff}
 .login-card h3{color:#c9a227;border:none;text-align:center;font-size:24px;margin:14px 0 18px;font-weight:800}
 .login-card input{background:#fff;border:none;border-radius:16px;padding:16px 18px;font-size:17px;margin-bottom:14px}
 .login-card button{background:#c9a227;color:#000;border-radius:16px;padding:16px;font-size:18px;font-weight:800;margin-bottom:12px}
-.footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6}
-.footer b{color:#fff}
+.footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6}.footer b{color:#fff}
 </style>
 </head>
 <body>
+<!-- FIXED TOP BAR: [Profile Picture] [Member Name] [Available Balance] -->
 <div class="topbar" id="topbar" style="display:none">
-<img src="logo.png"><div class="title"><b id="topName">AMADODANA</b><br><small>Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
-<div class="balanceBox"><small>CHOIR TOTAL</small><br><b id="topAvailable">E0</b></div>
+<div class="profilePic" id="profilePic" onclick="document.getElementById('photoInput').click()" title="Tap to change profile picture">?</div>
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadProfilePic(event)">
+<div class="title"><b id="topName">AMADODANA</b><small>Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
+<div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
 </div>
 
 <div class="card login-card" id="authBox">
@@ -75,10 +77,8 @@ button.whatsapp{background:#25D366;color:#fff}
 </div>
 
 <div id="homeBox" class="hidden">
-<!-- ONLY ONE CARD - CHOIR TOTAL FOR EVERYONE -->
-<div class="card greenCard"><h3>Choir Total Balance</h3><h1 id="choirBalance" style="margin:0;color:#c9a227">E0</h1><p style="font-size:13px;color:#d8c98a">Total for all members combined</p><div id="choirBreakdown"></div></div>
-
-<div class="card"><h3>Choir History - All Transactions</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory(currentMemberId, currentName)">📥 Download Choir History</button></div>
+<div class="card greenCard"><h1 id="choirBalance" style="margin:0;color:#c9a227">E0</h1><p style="font-size:13px;color:#d8c98a">Total for all members combined</p><div id="choirBreakdown"></div></div>
+<div class="card"><h3>Choir History - All Transactions</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory()">📥 Download Choir History</button></div>
 <div class="card"><h3>Change My Password</h3>
 <input id="curPass" type="password" placeholder="Current password">
 <input id="newPass" type="password" placeholder="New password (at least 6 characters)">
@@ -101,8 +101,8 @@ button.whatsapp{background:#25D366;color:#fff}
 <select id="addRole"><option value="member">Member</option><option value="admin">Treasurer (Admin)</option><option value="chairman">Chairman (Admin)</option><option value="secretary">Secretary (Admin)</option></select>
 <button onclick="addMember()">Add Member</button>
 <h4>💰 Record Money</h4>
+<select id="txType" onchange="toggleDonation()"><option value="Contribution">Monthly Contribution Paid</option><option value="Donation">Donation (no name)</option><option value="Loan">Loan</option><option value="Fine">Debt Owing</option><option value="Payout">Payout</option></select>
 <select id="txMember"></select>
-<select id="txType"><option value="Contribution">Monthly Contribution Paid</option><option value="Donation">Donation</option><option value="Loan">Loan</option><option value="Fine">Fine</option><option value="Payout">Payout</option></select>
 <input id="txAmount" type="number" placeholder="Amount E">
 <input id="txNote" placeholder="Note e.g. December monthly">
 <button onclick="addTransaction()">Save Record</button>
@@ -130,6 +130,34 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 let currentUid="", currentMemberId="", currentName="", isAdmin=false, debtText="";
 function phoneToEmail(p){ p=p.trim(); return p.includes("@") ? p : p+"@amadodana.com"; }
+function toggleDonation(){
+  let isDonation=document.getElementById("txType").value==="Donation";
+  document.getElementById("txMember").style.display=isDonation?"none":"block";
+}
+function showProfilePic(name, photoURL){
+  let box=document.getElementById("profilePic");
+  if(photoURL){ box.innerHTML=`<img src="${photoURL}">`; }
+  else {
+    let parts=(name||"?").trim().split(" ");
+    let initials=(parts[0][0]||"")+(parts[1]?parts[1][0]:"");
+    box.innerText=initials.toUpperCase();
+  }
+}
+async function uploadProfilePic(event){
+  let file=event.target.files[0]; if(!file) return;
+  let img=new Image();
+  img.onload=async function(){
+    let canvas=document.createElement("canvas"); canvas.width=200; canvas.height=200;
+    let ctx=canvas.getContext("2d");
+    let size=Math.min(img.width,img.height);
+    ctx.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,200,200);
+    let dataUrl=canvas.toDataURL("image/jpeg",0.8);
+    await db.collection("members").doc(currentMemberId).update({photoURL:dataUrl});
+    showProfilePic(currentName,dataUrl);
+    alert("Profile picture saved!");
+  };
+  img.src=URL.createObjectURL(file);
+}
 async function login(){
   let phone=document.getElementById("loginPhone").value.trim();
   let pass=document.getElementById("loginPass").value;
@@ -181,54 +209,61 @@ auth.onAuthStateChanged(async u=>{
   currentMemberId=docId; currentName=data.name||u.email;
   isAdmin=["admin","chairman","secretary"].includes(data.role);
   document.getElementById("topName").innerText=currentName;
+  showProfilePic(currentName, data.photoURL||"");
   document.getElementById("roleBadge").innerText=isAdmin?("ADMIN - "+(data.role||"").toUpperCase()):"MEMBER";
   if(isAdmin) document.getElementById("adminBox").classList.remove("hidden");
   loadChoirTotalsForAll(); loadChoirHistory(); if(isAdmin) loadAdmin();
 });
 function calcBalance(m){ return (Number(m.monthly||0)+Number(m.donations||0))-(Number(m.loan||0)+Number(m.fines||0)+Number(m.debt||0)); }
-// CHOIR TOTAL - SAME FOR EVERY MEMBER
 async function loadChoirTotalsForAll(){
   let snap=await db.collection("members").get();
-  let monthly=0, donations=0, fines=0, loan=0, debt=0;
-  snap.forEach(d=>{ let m=d.data(); monthly+=Number(m.monthly||0); donations+=Number(m.donations||0); fines+=Number(m.fines||0); loan+=Number(m.loan||0); debt+=Number(m.debt||0); });
-  let total=(monthly+donations)-(loan+fines+debt);
+  let monthly=0, donations=0, debtOwing=0, loan=0;
+  snap.forEach(d=>{ let m=d.data(); monthly+=Number(m.monthly||0); donations+=Number(m.donations||0); loan+=Number(m.loan||0); debtOwing+=Number(m.fines||0)+Number(m.debt||0); });
+  let total=(monthly+donations)-(loan+debtOwing);
   document.getElementById("choirBalance").innerText="E"+total;
   document.getElementById("topAvailable").innerText="E"+total;
   document.getElementById("choirBreakdown").innerHTML=`
     <div class="balRow"><span>Monthly Contributions</span><b>E${monthly}</b></div>
     <div class="balRow"><span>Donations</span><b>E${donations}</b></div>
     <div class="balRow red"><span>Loans Out</span><b>E${loan}</b></div>
-    <div class="balRow red"><span>Fines Owing</span><b>E${fines}</b></div>
-    <div class="balRow red"><span>Debts Owing</span><b>E${debt}</b></div>
+    <div class="balRow red"><span>Debt Owing</span><b>E${debtOwing}</b></div>
   `;
 }
-// CHOIR HISTORY - EVERY TRANSACTION VISIBLE TO EVERY MEMBER
 async function loadChoirHistory(){
-  let membersSnap=await db.collection("members").get();
-  let names={}; membersSnap.forEach(d=>{ names[d.id]=(d.data().name||""); });
-  let snap=await db.collectionGroup("transactions").orderBy("createdAt","desc").limit(100).get();
-  let html="";
-  snap.forEach(d=>{
-    let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():"";
-    let memberId=d.ref.parent.parent.id; let who=names[memberId]||"Member";
-    html+=`<div class="txRow"><span>${date} - ${who}<br><small>${t.type} - ${t.note||""}</small></span><b>E${t.amount}</b></div>`;
-  });
-  document.getElementById("myHistory").innerHTML=html||"No records yet";
+  try{
+    let membersSnap=await db.collection("members").get();
+    let names={}, all=[];
+    for(let doc of membersSnap.docs){
+      names[doc.id]=doc.data().name||"";
+      let txSnap=await db.collection("members").doc(doc.id).collection("transactions").get();
+      txSnap.forEach(d=>{ all.push({id:doc.id, ...d.data()}); });
+    }
+    all.sort((a,b)=>((b.createdAt?b.createdAt.toDate():0)-(a.createdAt?a.createdAt.toDate():0)));
+    let html="";
+    all.slice(0,100).forEach(t=>{
+      let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():"";
+      let who=t.type==="Donation"?"Donation":(names[t.id]||"Member");
+      let label=t.type==="Fine"?"Debt Owing":t.type;
+      html+=`<div class="txRow"><span>${date} - ${who}<br><small>${label} - ${t.note||""}</small></span><b>E${t.amount}</b></div>`;
+    });
+    document.getElementById("myHistory").innerHTML=html||"No records yet";
+  }catch(e){ document.getElementById("myHistory").innerHTML="Error loading history: "+e.message; }
 }
 async function loadAdmin(){
   let snap=await db.collection("members").get(); let list="", sel="", roleSel="";
-  let totalMonthly=0,totalDon=0,totalLoan=0,totalFines=0,totalDebt=0, debtHtml="", totalOwed=0; debtText="DEBT REPORT - AMADODANA ASE HLANE\n\n";
-  snap.forEach(d=>{ let m=d.data(); let bal=calcBalance(m);
-    totalMonthly+=Number(m.monthly||0); totalDon+=Number(m.donations||0); totalLoan+=Number(m.loan||0); totalFines+=Number(m.fines||0); totalDebt+=Number(m.debt||0);
-    list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||""} • E${bal} • ${m.role||"member"}</small></span><button class="small" onclick="downloadHistory('${d.id}','${(m.name||"member").replace(/'/g,"")}')">📥</button></div>`;
+  let totalMonthly=0,totalDon=0,totalLoan=0,totalDebt=0, debtHtml="", totalOwed=0; debtText="DEBT REPORT - AMADODANA ASE HLANE\n\n";
+  snap.forEach(d=>{ if(d.id==="choir_donations"){ totalDon+=Number(d.data().donations||0); return; }
+    let m=d.data(); let bal=calcBalance(m); let debtOwing=Number(m.fines||0)+Number(m.debt||0);
+    totalMonthly+=Number(m.monthly||0); totalDon+=Number(m.donations||0); totalLoan+=Number(m.loan||0); totalDebt+=debtOwing;
+    list+=`<div class="memberRow"><span><b>${m.name||""}</b><br><small>${m.phone||""} • E${bal} • ${m.role||"member"}</small></span></div>`;
     sel+=`<option value="${d.id}">${m.name||m.email} (${m.phone||""})</option>`; roleSel+=`<option value="${d.id}">${m.name||m.email} - ${m.role||"member"}</option>`;
-    let owed=Number(m.fines||0)+Number(m.debt||0)+Number(m.loan||0);
-    if(owed>0){ totalOwed+=owed; debtHtml+=`<div class="debtRow"><b>${m.name||""}</b><span class="amt">E${owed}</span><br><small>${m.phone||""}</small><br><small>Fines E${m.fines||0} | Debt E${m.debt||0} | Loan E${m.loan||0}</small><br><button class="whatsapp small" style="width:100%;margin-top:6px" onclick="whatsappReminder('${m.phone||""}','${(m.name||"").replace(/'/g,"")}',${owed})">WhatsApp Reminder</button></div>`; debtText+=`${m.name} - E${owed} (Fines E${m.fines||0}, Debt E${m.debt||0}, Loan E${m.loan||0})\n`; }
+    let owed=debtOwing+Number(m.loan||0);
+    if(owed>0){ totalOwed+=owed; debtHtml+=`<div class="debtRow"><b>${m.name||""}</b><span class="amt">E${owed}</span><br><small>${m.phone||""}</small><br><small>Debt Owing E${debtOwing} | Loan E${m.loan||0}</small><br><button class="whatsapp small" style="width:100%;margin-top:6px" onclick="whatsappReminder('${m.phone||""}','${(m.name||"").replace(/'/g,"")}',${owed})">WhatsApp Reminder</button></div>`; debtText+=`${m.name} - E${owed} (Debt Owing E${debtOwing}, Loan E${m.loan||0})\n`; }
   });
   document.getElementById("membersList").innerHTML=list;
   document.getElementById("txMember").innerHTML=sel;
   document.getElementById("roleMember").innerHTML=roleSel;
-  document.getElementById("choirTotals").innerText=`Choir Totals: Monthly E${totalMonthly} • Donations E${totalDon} • Loans E${totalLoan} • Fines E${totalFines} • Debt E${totalDebt}`;
+  document.getElementById("choirTotals").innerText=`Choir Totals: Monthly E${totalMonthly} • Donations E${totalDon} • Loans E${totalLoan} • Debt Owing E${totalDebt}`;
   document.getElementById("debtReport").innerHTML=debtHtml||"No debts - everyone is clean!";
   debtText+=`\nTotal Owed to Choir: E${totalOwed}`;
   document.getElementById("debtReport").innerHTML+=`<div style="display:flex;justify-content:space-between;font-weight:bold;margin-top:10px"><span>Total Owed to Choir</span><span style="color:#c0392b">E${totalOwed}</span></div>`;
@@ -238,13 +273,10 @@ function whatsappReminder(phone, name, amount){
   let clean=phone.replace(/\D/g,""); if(clean.startsWith("0")) clean="268"+clean.substring(1); if(!clean.startsWith("268")) clean="268"+clean;
   window.open("https://wa.me/"+clean+"?text="+msg,"_blank");
 }
-async function copyDebtReport(){
-  try{ await navigator.clipboard.writeText(debtText); alert("Debt Report copied! Paste in WhatsApp."); }catch(e){ alert(debtText); }
-}
+async function copyDebtReport(){ try{ await navigator.clipboard.writeText(debtText); alert("Debt Report copied! Paste in WhatsApp."); }catch(e){ alert(debtText); } }
 async function updateRole(){
   let id=document.getElementById("roleMember").value; let role=document.getElementById("roleSelect").value;
-  await db.collection("members").doc(id).update({role});
-  alert("Role updated to "+role); loadAdmin();
+  await db.collection("members").doc(id).update({role}); alert("Role updated to "+role); loadAdmin();
 }
 async function addMember(){
   let name=document.getElementById("addName").value.trim(); let phone=document.getElementById("addPhone").value.trim(); let pass=document.getElementById("addPass").value; let role=document.getElementById("addRole").value;
@@ -257,8 +289,11 @@ async function addMember(){
   }catch(e){ alert(e.message); }
 }
 async function addTransaction(){
-  let uid=document.getElementById("txMember").value; let type=document.getElementById("txType").value; let amount=Number(document.getElementById("txAmount").value); let note=document.getElementById("txNote").value;
+  let type=document.getElementById("txType").value;
+  let uid=type==="Donation"?"choir_donations":document.getElementById("txMember").value;
+  let amount=Number(document.getElementById("txAmount").value); let note=document.getElementById("txNote").value;
   if(!amount) return alert("Enter amount");
+  if(type==="Donation") await db.collection("members").doc(uid).set({name:"Donation", monthly:0, donations:0, fines:0, loan:0, debt:0},{merge:true});
   await db.collection("members").doc(uid).collection("transactions").add({type,amount,note,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   let inc={};
   if(type==="Contribution") inc.monthly=firebase.firestore.FieldValue.increment(amount);
@@ -270,7 +305,7 @@ async function addTransaction(){
   alert("Saved!"); document.getElementById("txAmount").value=""; document.getElementById("txNote").value=""; loadChoirTotalsForAll(); loadChoirHistory(); loadAdmin();
 }
 async function recalculateTotals(){
-  if(!confirm("Recalculate all members from their transactions? This will fix any wrong totals.")) return;
+  if(!confirm("Recalculate all members from their transactions?")) return;
   let snap=await db.collection("members").get();
   for(let doc of snap.docs){
     let tx=await db.collection("members").doc(doc.id).collection("transactions").get();
@@ -280,10 +315,12 @@ async function recalculateTotals(){
   }
   alert("Choir totals recalculated!"); loadChoirTotalsForAll(); loadChoirHistory(); loadAdmin();
 }
-async function downloadHistory(uid,name){
-  let snap=await db.collectionGroup("transactions").orderBy("createdAt","desc").get(); let csv="Date,Type,Amount,Note\n";
-  let membersSnap=await db.collection("members").get(); let names={}; membersSnap.forEach(d=>{ names[d.id]=(d.data().name||""); });
-  snap.forEach(d=>{ let t=d.data(); let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; let who=names[d.ref.parent.parent.id]||""; csv+=`${date},${who},${t.type||""},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
+async function downloadHistory(){
+  let membersSnap=await db.collection("members").get(); let names={}, all=[];
+  for(let doc of membersSnap.docs){ names[doc.id]=doc.data().name||""; let tx=await db.collection("members").doc(doc.id).collection("transactions").get(); tx.forEach(d=>all.push({id:doc.id,...d.data()})); }
+  all.sort((a,b)=>((b.createdAt?b.createdAt.toDate():0)-(a.createdAt?a.createdAt.toDate():0)));
+  let csv="Date,Name,Type,Amount,Note\n";
+  all.forEach(t=>{ let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; let who=t.type==="Donation"?"Donation":(names[t.id]||""); let label=t.type==="Fine"?"Debt Owing":t.type; csv+=`${date},${who},${label},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
   let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Choir_History.csv"; a.click();
 }
 </script>
