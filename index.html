@@ -52,15 +52,29 @@ button.whatsapp{background:#25D366;color:#fff}
 .login-card input{background:#fff;border:none;border-radius:16px;padding:16px 18px;font-size:17px;margin-bottom:14px}
 .login-card button{background:#c9a227;color:#000;border-radius:16px;padding:16px;font-size:18px;font-weight:800;margin-bottom:12px}
 .footer{color:#d8c98a;font-size:13px;margin-top:18px;line-height:1.6}.footer b{color:#fff}
+.historyHead{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a227;padding-bottom:6px;margin-bottom:12px}
+.historyHead h3{border:none;margin:0;padding:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modalBox{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:320px;text-align:center}
+.modalBox img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #c9a227;margin-bottom:12px;background:#c9a227}
 </style>
 </head>
 <body>
-<!-- FIXED TOP BAR: [Profile Picture] [Member Name] [Available Balance] -->
 <div class="topbar" id="topbar" style="display:none">
-<div class="profilePic" id="profilePic" onclick="document.getElementById('photoInput').click()" title="Tap to change profile picture">?</div>
+<div class="profilePic" id="profilePic" onclick="openPhotoMenu()">?</div>
 <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadProfilePic(event)">
 <div class="title"><b id="topName">AMADODANA</b><small>Choir</small><br><span class="badge" id="roleBadge">MEMBER</span></div>
 <div class="balanceBox"><small>AVAILABLE</small><br><b id="topAvailable">E0</b></div>
+</div>
+
+<div class="modal hidden" id="photoModal">
+<div class="modalBox">
+<h3>Profile Picture</h3>
+<div id="photoPreview"></div>
+<button class="green" onclick="document.getElementById('photoInput').click()">📷 Upload Picture</button>
+<button class="red" onclick="deleteProfilePic()">🗑 Delete Picture</button>
+<button onclick="closePhotoMenu()">Cancel</button>
+</div>
 </div>
 
 <div class="card login-card" id="authBox">
@@ -78,7 +92,10 @@ button.whatsapp{background:#25D366;color:#fff}
 
 <div id="homeBox" class="hidden">
 <div class="card greenCard"><h1 id="choirBalance" style="margin:0;color:#c9a227">E0</h1><p style="font-size:13px;color:#d8c98a">Total for all members combined</p><div id="choirBreakdown"></div></div>
-<div class="card"><h3>Choir History - All Transactions</h3><div id="myHistory"></div><button class="green" onclick="downloadHistory()">📥 Download Choir History</button></div>
+<div class="card">
+<div class="historyHead"><h3>Choir History - All Transactions</h3><button class="small green" id="historyBtn" onclick="toggleHistory()">👁 Hide</button></div>
+<div id="historyBody"><div id="myHistory"></div><button class="green" onclick="downloadHistory()">📥 Download Choir History</button></div>
+</div>
 <div class="card"><h3>Change My Password</h3>
 <input id="curPass" type="password" placeholder="Current password">
 <input id="newPass" type="password" placeholder="New password (at least 6 characters)">
@@ -128,13 +145,30 @@ firebase.initializeApp(firebaseConfig);
 const secondary = firebase.initializeApp(firebaseConfig, "secondary");
 const auth = firebase.auth();
 const db = firebase.firestore();
-let currentUid="", currentMemberId="", currentName="", isAdmin=false, debtText="";
+let currentUid="", currentMemberId="", currentName="", currentPhoto="", isAdmin=false, debtText="";
 function phoneToEmail(p){ p=p.trim(); return p.includes("@") ? p : p+"@amadodana.com"; }
 function toggleDonation(){
   let isDonation=document.getElementById("txType").value==="Donation";
   document.getElementById("txMember").style.display=isDonation?"none":"block";
 }
+function toggleHistory(){
+  let body=document.getElementById("historyBody");
+  let btn=document.getElementById("historyBtn");
+  let hidden=body.classList.toggle("hidden");
+  btn.innerText=hidden?"👁 Unhide":"👁 Hide";
+}
+function normalizeType(t){
+  let x=(t||"").toString().trim().toLowerCase().replace(/[\s_-]/g,"");
+  if(x==="donation"||x==="donations") return "Donation";
+  if(x==="contribution"||x==="monthly"||x==="monthlycontribution") return "Contribution";
+  if(x==="fine"||x==="fines"||x==="debt"||x==="debtowing") return "Debt Owing";
+  if(x==="loan"||x==="loans") return "Loan";
+  if(x==="loanpaid"||x==="loanpayment"||x==="paidloan") return "Loan Paid";
+  if(x==="payout") return "Payout";
+  return t||"Record";
+}
 function showProfilePic(name, photoURL){
+  currentPhoto=photoURL||"";
   let box=document.getElementById("profilePic");
   if(photoURL){ box.innerHTML=`<img src="${photoURL}">`; }
   else {
@@ -142,6 +176,16 @@ function showProfilePic(name, photoURL){
     let initials=(parts[0][0]||"")+(parts[1]?parts[1][0]:"");
     box.innerText=initials.toUpperCase();
   }
+}
+function openPhotoMenu(){
+  document.getElementById("photoPreview").innerHTML=currentPhoto?`<img src="${currentPhoto}">`:`<p>No picture yet</p>`;
+  document.getElementById("photoModal").classList.remove("hidden");
+}
+function closePhotoMenu(){ document.getElementById("photoModal").classList.add("hidden"); }
+async function deleteProfilePic(){
+  if(!confirm("Delete your profile picture?")) return;
+  await db.collection("members").doc(currentMemberId).update({photoURL:""});
+  showProfilePic(currentName,""); closePhotoMenu(); alert("Profile picture deleted!");
 }
 async function uploadProfilePic(event){
   let file=event.target.files[0]; if(!file) return;
@@ -153,8 +197,7 @@ async function uploadProfilePic(event){
     ctx.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,200,200);
     let dataUrl=canvas.toDataURL("image/jpeg",0.8);
     await db.collection("members").doc(currentMemberId).update({photoURL:dataUrl});
-    showProfilePic(currentName,dataUrl);
-    alert("Profile picture saved!");
+    showProfilePic(currentName,dataUrl); closePhotoMenu(); alert("Profile picture saved!");
   };
   img.src=URL.createObjectURL(file);
 }
@@ -229,21 +272,25 @@ async function loadChoirTotalsForAll(){
     <div class="balRow red"><span>Debt Owing</span><b>E${debtOwing}</b></div>
   `;
 }
+async function getAllTransactions(){
+  let membersSnap=await db.collection("members").get();
+  let names={}, all=[];
+  for(let doc of membersSnap.docs){
+    names[doc.id]=doc.data().name||"";
+    let txSnap=await db.collection("members").doc(doc.id).collection("transactions").get();
+    txSnap.forEach(d=>{ all.push({id:doc.id, ...d.data()}); });
+  }
+  all.sort((a,b)=>((b.createdAt?b.createdAt.toDate():0)-(a.createdAt?a.createdAt.toDate():0)));
+  return {names, all};
+}
 async function loadChoirHistory(){
   try{
-    let membersSnap=await db.collection("members").get();
-    let names={}, all=[];
-    for(let doc of membersSnap.docs){
-      names[doc.id]=doc.data().name||"";
-      let txSnap=await db.collection("members").doc(doc.id).collection("transactions").get();
-      txSnap.forEach(d=>{ all.push({id:doc.id, ...d.data()}); });
-    }
-    all.sort((a,b)=>((b.createdAt?b.createdAt.toDate():0)-(a.createdAt?a.createdAt.toDate():0)));
+    let {names, all}=await getAllTransactions();
     let html="";
     all.slice(0,100).forEach(t=>{
       let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():"";
-      let who=t.type==="Donation"?"Donation":(names[t.id]||"Member");
-      let label=t.type==="Fine"?"Debt Owing":t.type;
+      let label=normalizeType(t.type);
+      let who=label==="Donation"?"Donation":(names[t.id]||"Member");
       html+=`<div class="txRow"><span>${date} - ${who}<br><small>${label} - ${t.note||""}</small></span><b>E${t.amount}</b></div>`;
     });
     document.getElementById("myHistory").innerHTML=html||"No records yet";
@@ -310,17 +357,22 @@ async function recalculateTotals(){
   for(let doc of snap.docs){
     let tx=await db.collection("members").doc(doc.id).collection("transactions").get();
     let monthly=0, donations=0, fines=0, loan=0;
-    tx.forEach(d=>{ let t=d.data(); if(t.type==="Contribution") monthly+=Number(t.amount||0); if(t.type==="Donation") donations+=Number(t.amount||0); if(t.type==="Fine") fines+=Number(t.amount||0); if(t.type==="Loan") loan+=Number(t.amount||0); if(t.type==="Payout") monthly-=Number(t.amount||0); });
-    await db.collection("members").doc(doc.id).update({monthly, donations, fines, loan});
+    tx.forEach(d=>{ let t=d.data(); let label=normalizeType(t.type); let amt=Number(t.amount||0);
+      if(label==="Contribution") monthly+=amt;
+      if(label==="Donation") donations+=amt;
+      if(label==="Debt Owing") fines+=amt;
+      if(label==="Loan") loan+=amt;
+      if(label==="Loan Paid") loan-=amt;
+      if(label==="Payout") monthly-=amt;
+    });
+    await db.collection("members").doc(doc.id).update({monthly, donations, fines, loan, debt:0});
   }
   alert("Choir totals recalculated!"); loadChoirTotalsForAll(); loadChoirHistory(); loadAdmin();
 }
 async function downloadHistory(){
-  let membersSnap=await db.collection("members").get(); let names={}, all=[];
-  for(let doc of membersSnap.docs){ names[doc.id]=doc.data().name||""; let tx=await db.collection("members").doc(doc.id).collection("transactions").get(); tx.forEach(d=>all.push({id:doc.id,...d.data()})); }
-  all.sort((a,b)=>((b.createdAt?b.createdAt.toDate():0)-(a.createdAt?a.createdAt.toDate():0)));
+  let {names, all}=await getAllTransactions();
   let csv="Date,Name,Type,Amount,Note\n";
-  all.forEach(t=>{ let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; let who=t.type==="Donation"?"Donation":(names[t.id]||""); let label=t.type==="Fine"?"Debt Owing":t.type; csv+=`${date},${who},${label},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
+  all.forEach(t=>{ let date=t.createdAt?new Date(t.createdAt.toDate()).toLocaleDateString():""; let label=normalizeType(t.type); let who=label==="Donation"?"Donation":(names[t.id]||""); csv+=`${date},${who},${label},${t.amount||0},"${(t.note||"").replace(/"/g,"")}"\n`; });
   let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Choir_History.csv"; a.click();
 }
 </script>
